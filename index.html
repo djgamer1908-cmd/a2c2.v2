@@ -864,7 +864,7 @@ function makeDynamicQuestion(kind,dimension,base,index){
  integrated:"You can lead one project from idea to launch. Which would you choose?"
  };
  const choices=base.slice(index%base.length).concat(base.slice(0,index%base.length)).slice(0,4);
- return {kind:kind==="integrated"?"Real-world choice":kind==="workstyle"?"What matters to you?":kind==="subject"?"Curiosity":"Your approach",q:prompts[kind],a:choices.map(c=>({label:careerAnswerText[c.id],careers:[c.id]}))};
+ return {kind:kind==="integrated"?"Real-world choice":kind==="workstyle"?"What matters to you?":kind==="subject"?"Curiosity":"Your approach",q:prompts[kind],a:choices.map(c=>({label:careerAnswerText[c.id]?.[kind]||careerAnswerText[c.id]?.integrated||c.name,careers:[c.id]}))};
 }
 function renderChallenge(){
  const base=preliminaryRanking();
