@@ -832,18 +832,27 @@ function scoreProfile(){
 function assignUniqueMatchPercentages(list){list.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));list.forEach(c=>c.matchPercent=Math.max(0,Math.min(100,Math.round(c.score))));}
 function preliminaryRanking(){return careers.map(c=>{let score=0;["interest","strength","subject","workstyle"].forEach(key=>{const selected=student[key]||[];if(selected.length)score+=10*selected.filter(v=>(careerAffinity[key][v]||[]).includes(c.id)).length/selected.length;});return {...c,score};}).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));}
 const careerAnswerText={
-engineering:"Build machines and structures.",technology:"Create apps and AI tools.",healthcare:"Care for people's health.",business:"Start and manage a business.",design:"Create useful, attractive designs.",teaching:"Teach and help others learn.",research:"Explore questions and find answers.",government:"Solve problems in society.",psychology:"Understand people and behaviour.",innovation:"Create new ideas and solutions."
+engineering:{interest:"Design a solution to a practical problem.",strength:"Plan and build a system that works.",subject:"Find a better way to build or power things.",workstyle:"Turn an idea into something people can use.",integrated:"Create a safer, smarter transport system."},
+technology:{interest:"Develop a useful app or AI tool.",strength:"Use logic to solve a digital problem.",subject:"Explore how data can reveal patterns.",workstyle:"Build and improve digital products.",integrated:"Create an AI tool that helps students learn."},
+healthcare:{interest:"Help someone improve their health.",strength:"Make careful decisions when people need support.",subject:"Understand how the human body works.",workstyle:"Make a real difference to people's wellbeing.",integrated:"Design a way to improve community health."},
+business:{interest:"Turn a promising idea into a business.",strength:"Plan resources and guide a team.",subject:"Understand why people choose certain products.",workstyle:"Build something useful that can grow.",integrated:"Launch a service that solves a daily problem."},
+design:{interest:"Redesign something to make it easier to use.",strength:"Turn ideas into clear visual solutions.",subject:"Explore how people interact with products.",workstyle:"Create experiences that are both useful and engaging.",integrated:"Design an app that is simple for everyone to use."},
+teaching:{interest:"Help someone understand a difficult idea.",strength:"Explain a topic in a clear, memorable way.",subject:"Find better ways to teach and learn.",workstyle:"Support others as they develop new skills.",integrated:"Create an activity that makes a tough topic easy."},
+research:{interest:"Investigate a question no one has fully answered.",strength:"Study evidence before drawing a conclusion.",subject:"Test an idea and understand the results.",workstyle:"Explore a problem in depth and discover new facts.",integrated:"Investigate a mystery using data and experiments."},
+government:{interest:"Find a fair solution to a community problem.",strength:"Balance different needs before making a decision.",subject:"Understand how policies affect people's lives.",workstyle:"Improve systems that serve the public.",integrated:"Plan a project to make your town better."},
+psychology:{interest:"Understand why people think and act differently.",strength:"Listen carefully and understand different viewpoints.",subject:"Explore behaviour, emotions and relationships.",workstyle:"Help people overcome challenges and grow.",integrated:"Create a programme that supports student wellbeing."},
+innovation:{interest:"Combine ideas from different fields to solve a new problem.",strength:"Experiment with an unusual approach.",subject:"Explore how emerging ideas could change the future.",workstyle:"Prototype, test and improve something new.",integrated:"Invent a solution for a problem people may face in the future."}
 };
 function makeDynamicQuestion(kind,dimension,base,index){
  const prompts={
- interest:"What do you enjoy most?",
- strength:"What would you like to do?",
- subject:"Which subject area interests you?",
- workstyle:"How would you like to work?",
- integrated:"Which project sounds best to you?"
+ interest:"You can spend a day solving one challenge. Which would you choose?",
+ strength:"A project gets difficult. What would you contribute to move it forward?",
+ subject:"Which question would you most want to investigate?",
+ workstyle:"At the end of a project, what result would feel most rewarding?",
+ integrated:"You can lead one project from idea to launch. Which would you choose?"
  };
  const choices=base.slice(index%base.length).concat(base.slice(0,index%base.length)).slice(0,4);
- return {kind:kind==="integrated"?"Your overall choice":kind.charAt(0).toUpperCase()+kind.slice(1),q:prompts[kind],a:choices.map(c=>({label:careerAnswerText[c.id],careers:[c.id]}))};
+ return {kind:kind==="integrated"?"Real-world choice":kind==="workstyle"?"What matters to you?":kind==="subject"?"Curiosity":"Your approach",q:prompts[kind],a:choices.map(c=>({label:careerAnswerText[c.id],careers:[c.id]}))};
 }
 function renderChallenge(){
  const base=preliminaryRanking();
