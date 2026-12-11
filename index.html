@@ -867,21 +867,124 @@ html:has(.app #screen1.active),body:has(.app #screen1.active){height:100%;overfl
 .app:has(#screen6.active) .topbar{
   display:none!important;
 }
+
+/* A2C2 design system — consolidated final layer */
+:root{
+  --navy:#323232;--navy2:#454545;--ink:#323232;--muted:#625a55;
+  --paper:#DDD0C8;--white:#F8F4F1;--line:#cbbdb5;
+  --teal:#806451;--gold:#C6A98B;--coral:#b98270;--blue:#9b9690;
+  --shadow:0 14px 38px rgba(50,50,50,.10);
+  color-scheme:light;
+}
+html{background:var(--paper);color-scheme:light;scroll-behavior:smooth}
+body,body{background:var(--paper)!important;color:var(--ink)!important}
+.topbar{background:rgba(248,244,241,.96)!important;border-color:var(--line)!important;backdrop-filter:blur(12px)}
+.brand-mark{background:var(--navy)!important;color:var(--gold)!important}
+.brand,.brand small,.step-label{color:var(--ink)!important}
+.brand small,.step-label{color:var(--muted)!important}
+.main{width:min(1240px,calc(100% - 64px));padding:clamp(34px,5vw,64px) 0}
+.screen{min-height:0}
+.eyebrow,.panel-kicker,.display em{color:var(--teal)!important}
+.display{max-width:760px;line-height:1.02;letter-spacing:-.055em}
+.lead{color:var(--muted)!important;max-width:620px;line-height:1.65}
+.school-card{
+ background:var(--navy)!important;color:var(--white)!important;
+ border:1px solid #51483f!important;border-radius:22px 22px 22px 6px!important;
+ box-shadow:var(--shadow)!important;
+ animation:none!important;min-height:360px!important;
+}
+.school-card:before,.school-card:after{opacity:.45}
+.school-logo-image{animation:none!important;filter:none!important}
+.school-card .school-subtitle{animation:none!important;color:#e6d8ca!important}
+.school-card .orbit,.school-card .orbit:before,.school-card .orbit:after,
+.school-card .orbit-dot,.school-card .orbit-particle,.orbit,.orbit-dot{animation:none!important}
+.school-card .orbit{opacity:.45}
+.form-card,.question-card,.wheel-panel,.detail-panel{
+ background:var(--white)!important;color:var(--ink)!important;
+ border:1px solid var(--line)!important;box-shadow:var(--shadow)!important;
+}
+.form-card{border-radius:22px 22px 22px 6px!important}
+.question-card{border-radius:18px 18px 18px 6px!important;border-top:2px solid var(--gold)!important}
+.question-card:after{display:none}
+.question-card h3,.form-card h1,.question-head h1,.panel-title,.career-heading h2{color:var(--ink)!important}
+.question-card p,.question-card .hint,.field-label,.form-card>p{color:var(--muted)!important}
+.text-input{background:#fff!important;color:var(--ink)!important;border-color:var(--line)!important}
+.text-input:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px #80645122!important}
+.class-option span,.check-option span{
+ background:#fff!important;color:var(--ink)!important;border-color:#ded3cb!important;
+ transition:background .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+.class-option input:checked+span,.check-option input:checked+span{
+ background:#eee4dd!important;border-color:var(--teal)!important;color:#4e392d!important;
+ box-shadow:inset 3px 0 0 var(--teal)!important;animation:none!important;
+}
+.check-option input:checked+span:before{background:var(--teal)!important;border-color:var(--teal)!important}
+.class-option span:hover,.check-option span:hover{transform:none!important;box-shadow:0 3px 10px #32323212!important;border-color:var(--teal)!important}
+.btn{border-radius:10px!important;transition:background .18s ease,border-color .18s ease,transform .18s ease!important}
+.btn:hover{transform:translateY(-1px)!important;box-shadow:0 7px 16px #32323218!important}
+.btn:active{transform:translateY(0)!important}
+.btn:after{display:none!important}
+.primary,.primary:hover{background:var(--navy)!important;color:var(--white)!important;box-shadow:none!important}
+.secondary{background:#e9dfd8!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.back-link{color:var(--muted)!important}
+.wheel-panel,.detail-panel{border-radius:20px!important}
+.wheel{animation:none!important;box-shadow:0 8px 22px #32323218!important}
+.wheel-area:before{box-shadow:none!important}
+.wheel-center{box-shadow:0 3px 10px #32323230!important}
+.compass-needle{filter:none!important}
+.match-pill,.pathway{background:#eee4dd!important;color:#4e392d!important}
+.match-meter{background:#f1e9e3!important;border-color:#d8c7bb!important}
+.match-meter-label,.match-meter-value{color:#4e392d!important}
+.match-track{background:#ddcec2!important}
+.match-track-fill{background:var(--teal)!important}
+.detail-section p,.detail-section li,.career-desc{color:#625a55!important}
+.detail-section{border-color:var(--line)!important}
+.analysis-screen{background:transparent!important}
+.analysis-animation:before{animation:none!important}
+.analysis-orbit,.analysis-core,.analysis-scan,.analysis-particle,
+.analysis-orbit:before,.analysis-orbit:after{animation:none!important}
+.analysis-orbit{border-color:#c6a98b80!important;box-shadow:none!important}
+.analysis-core{box-shadow:0 8px 26px #32323218!important}
+.analysis-status:before{animation:none!important}
+.footer{color:var(--muted)!important}
+.made-by{color:var(--muted)!important}
+:where(button,a,input,[tabindex]):focus-visible,
+.class-option:focus-within span,.check-option:focus-within span{
+ outline:3px solid #806451!important;outline-offset:3px!important;
+}
+.class-option input,.check-option input{opacity:0;pointer-events:none}
+.class-option:focus-within span,.check-option:focus-within span{border-color:var(--teal)!important}
+@media(max-width:800px){
+ .main{width:calc(100% - 32px);padding:26px 0}
+ .school-card{min-height:260px!important;height:300px!important}
+ .results-layout.revealed{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:560px){
+ .main{width:calc(100% - 28px);padding:22px 0}
+ .display{font-size:clamp(36px,10vw,48px)}
+ .form-card{padding:22px 18px!important}
+ .question-card{padding:19px 17px!important}
+ .actions .btn{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}
+}
+
 </style>
 </head>
 <body><div class="app">
 <header class="topbar"><div class="brand"><div class="brand-mark">✳</div><div>AI - Assisted Career Compass</div></div><div class="step-label" id="stepLabel">Welcome · 01 / 04</div></header>
 <main class="main">
-<section class="screen active" id="screen1"><div class="intro-grid"><div><h1 class="display">AI - Assisted<br><em>Career Compass</em></h1><p class="lead">A guided career discovery experience that connects what you enjoy, what you’re good at and the subjects you love with possibilities for your future.</p><button class="btn primary" onclick="goTo(2)">Start exploring <span>→</span></button></div><div class="school-card"><img class="school-logo-image" src="https://www.sanacademy.edu.in/images/footer-logo.png" alt="San Academy Pallikaranai logo"><p class="school-subtitle">San Academy Pallikaranai</p></div></div></section>
+<section class="screen active" id="screen1"><div class="intro-grid"><div><div class="eyebrow">A2C2 · Career discovery</div><h1 class="display">Your future isn’t<br><em>one fixed path.</em></h1><p class="lead">Explore careers that connect with your interests, strengths and favourite subjects. Start with what makes you curious; discover where it could lead.</p><button class="btn primary" onclick="goTo(2)">Explore your possibilities <span>→</span></button></div><div class="school-card"><img class="school-logo-image" src="https://www.sanacademy.edu.in/images/footer-logo.png" alt="San Academy Pallikaranai logo"><p class="school-subtitle">San Academy Pallikaranai</p></div></div></section>
 <section class="screen" id="screen2"><div class="form-card"><div class="eyebrow">Let’s get to know you · 01</div><h1>First, the basics.</h1><p>We’ll use these details to make your career exploration more relevant to your school stage.</p><label class="field-label" for="studentName">Your name</label><input class="text-input" id="studentName" type="text" maxlength="60" placeholder="Enter your full name" autocomplete="name"><span class="field-label">Which class are you studying in?</span><div class="class-grid"><label class="class-option"><input type="radio" name="studentClass" value="IX"><span>Class IX</span></label><label class="class-option"><input type="radio" name="studentClass" value="X"><span>Class X</span></label><label class="class-option"><input type="radio" name="studentClass" value="XI"><span>Class XI</span></label><label class="class-option"><input type="radio" name="studentClass" value="XII"><span>Class XII</span></label><label class="class-option"><input type="radio" name="studentClass" value="Other"><span>Other</span></label></div><div class="toast" id="detailsError"></div><div class="actions"><button class="back-link" onclick="goTo(1)">← Back</button><button class="btn primary" onclick="saveDetails()">Continue →</button></div></div></section>
-<section class="screen" id="screen3"><div class="question-wrap"><div class="question-head"><div class="eyebrow">Your profile · 02</div><h1>What makes you, you?</h1><p>Choose all that feel true across all four areas. There are no right or wrong answers.</p></div><div class="question-grid">
+<section class="screen" id="screen3"><div class="question-wrap"><div class="question-head"><div class="eyebrow">Your profile · 02</div><h1>Start with what feels like you.</h1><p>Select the interests, strengths, subjects and work styles that fit you. There are no right or wrong answers.</p></div><div class="question-grid">
 <div class="question-card"><h3>✦ Interests</h3><p>What do you enjoy learning or doing?</p><div class="check-list" id="interestList"></div></div>
 <div class="question-card"><h3>↗ Strengths</h3><p>What comes naturally to you?</p><div class="check-list" id="strengthList"></div></div>
 <div class="question-card"><h3>◈ Subjects</h3><p>Which school subjects do you enjoy?</p><div class="check-list" id="subjectList"></div></div><div class="question-card"><h3>⌁ Work style</h3><p>How do you prefer to approach a task?</p><div class="check-list" id="workstyleList"></div></div>
 </div><div class="toast" id="questionError"></div><div class="actions"><button class="back-link" onclick="goTo(2)">← Back</button><button class="btn primary" onclick="showResults()">Show me my possibilities →</button></div></div></section>
-<section class="screen" id="screen4"><div class="question-wrap"><div class="question-head"><div class="eyebrow">Brain spark challenge · 03</div><h1>Let’s put your thinking to the test.</h1><p>Five quick questions inspired by your interests, strengths, subjects and preferred work style. Have fun — this is for exploration, not an exam.</p></div><div id="challengeQuestions" class="question-grid"></div><div class="toast" id="challengeError"></div><div id="challengeFeedback" aria-live="polite"></div><div class="actions challenge-actions"><button class="back-link" onclick="goTo(3)">← Edit my profile</button><div class="challenge-continue" id="challengeContinueRow" hidden><button class="btn primary" onclick="beginAnalysis()">Analyze with AI →</button></div></div></div></section>
+<section class="screen" id="screen4"><div class="question-wrap"><div class="question-head"><div class="eyebrow">A little exploration · 03</div><h1>How would you approach these ideas?</h1><p>Five short scenarios connect your preferences to real-world ways of thinking. This is for exploration, not an exam.</p></div><div id="challengeQuestions" class="question-grid"></div><div class="toast" id="challengeError"></div><div id="challengeFeedback" aria-live="polite"></div><div class="actions challenge-actions"><button class="back-link" onclick="goTo(3)">← Edit my profile</button><div class="challenge-continue" id="challengeContinueRow" hidden><button class="btn primary" onclick="beginAnalysis()">Analyze with AI →</button></div></div></div></section>
 <section class="screen" id="screen6"><div class="analysis-screen"><div class="analysis-animation" role="img" aria-label="Animated holographic career compass"><div class="analysis-orbit orbit-three"></div><div class="analysis-orbit orbit-two"></div><div class="analysis-orbit"></div><div class="analysis-scan"></div><span class="analysis-particle p1"></span><span class="analysis-particle p2"></span><span class="analysis-particle p3"></span><span class="analysis-particle p4"></span><div class="analysis-core"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 40 27 59 32 40 37 32 59 24 37 5 32 24 27Z" fill="#368f83"/><path d="M32 5 32 59 24 37 5 32 24 27Z" fill="#c6a98b"/><circle cx="32" cy="32" r="5" fill="#fff"/></svg></div></div><h1 class="analysis-title">Analysing with AI</h1><p class="analysis-subtitle">Connecting your interests · strengths · possibilities</p><div class="analysis-status">Mapping your direction</div></div></section>
-<section class="screen" id="screen5"><div class="eyebrow">Your career compass</div><h1 class="display" style="font-size:clamp(34px,4vw,48px);margin-bottom:10px">Explore your <em>possibilities.</em></h1><p class="lead" style="font-size:14px;margin:0 0 24px">Hi <strong id="greetingName">there</strong> — spin the compass to explore careers matched to your selections.</p><div class="results-layout"><div class="wheel-panel"><div class="panel-kicker">Your direction finder</div><h2 class="panel-title">Career compass</h2><p class="panel-sub">The wheel ranks career paths using your profile selections and challenge responses. Spin to reveal one.</p><div class="wheel-area"><div class="wheel" id="careerWheel"><div class="wheel-labels" id="wheelLabels"></div></div><div class="compass-needle" aria-hidden="true"></div><div class="wheel-center" aria-hidden="true"></div></div><div class="spin-row"><button class="btn primary" id="spinButton" onclick="spinWheel()">Spin the compass</button><button class="btn secondary" id="anotherButton" onclick="spinAnotherCareer()" hidden>Explore another match</button></div><p class="spin-note" id="spinNote">Your matches combine your profile selections and five challenge choices.</p></div><div class="detail-panel" id="careerDetails" style="display:none"><div class="career-empty"><div><strong>Your career details will appear here.</strong>Spin the compass to reveal your match.</div></div></div></div><div class="actions"><button class="back-link" onclick="goTo(4)">← Back to challenge</button><button class="btn secondary" onclick="restart()">Start over ↺</button></div></section>
+<section class="screen" id="screen5"><div class="eyebrow">Your career compass</div><h1 class="display" style="font-size:clamp(34px,4vw,48px);margin-bottom:10px">Explore your <em>possibilities.</em></h1><p class="lead" style="font-size:14px;margin:0 0 24px">Hi <strong id="greetingName">there</strong> — spin the compass to explore careers matched to your selections.</p><div class="results-layout"><div class="wheel-panel"><div class="panel-kicker">Your direction finder</div><h2 class="panel-title">Career compass</h2><p class="panel-sub">Your profile and challenge responses help order these paths. Spin to explore a match, then read why it may connect with your answers.</p><div class="wheel-area"><div class="wheel" id="careerWheel"><div class="wheel-labels" id="wheelLabels"></div></div><div class="compass-needle" aria-hidden="true"></div><div class="wheel-center" aria-hidden="true"></div></div><div class="spin-row"><button class="btn primary" id="spinButton" onclick="spinWheel()">Spin the compass</button><button class="btn secondary" id="anotherButton" onclick="spinAnotherCareer()" hidden>Explore another match</button></div><p class="spin-note" id="spinNote">These suggestions are starting points for research, not fixed recommendations.</p></div><div class="detail-panel" id="careerDetails" style="display:none"><div class="career-empty"><div><strong>Your career details will appear here.</strong>Spin the compass to reveal your match.</div></div></div></div><div class="actions"><button class="back-link" onclick="goTo(4)">← Back to challenge</button><button class="btn secondary" onclick="restart()">Start over ↺</button></div></section>
 </main><footer class="footer">Career Compass · A starting point for exploration, not a final decision.<p class="footer-disclaimer">This is an exploratory match, not an aptitude test or a prediction of success. A career can be right for you even if it is not highly ranked. Course names, eligibility and entrance requirements can change; confirm details with official institutions and a qualified school counsellor before making decisions.</p></footer><div class="made-by">Made by : Deena</div></div>
 <script>
 const options={
