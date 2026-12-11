@@ -832,19 +832,18 @@ function scoreProfile(){
 function assignUniqueMatchPercentages(list){list.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));list.forEach(c=>c.matchPercent=Math.max(0,Math.min(100,Math.round(c.score))));}
 function preliminaryRanking(){return careers.map(c=>{let score=0;["interest","strength","subject","workstyle"].forEach(key=>{const selected=student[key]||[];if(selected.length)score+=10*selected.filter(v=>(careerAffinity[key][v]||[]).includes(c.id)).length/selected.length;});return {...c,score};}).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));}
 const careerAnswerText={
-engineering:"Design, build and test a physical or technical system.",technology:"Create software, AI tools or data-driven digital solutions.",healthcare:"Improve health outcomes through care, prevention or medical science.",business:"Develop a service, manage resources and build a sustainable venture.",design:"Research people's needs and create a useful, engaging experience.",teaching:"Explain the idea and help others learn or apply it.",research:"Form a testable question, gather evidence and analyse findings.",government:"Understand a public need and shape a fair, practical response.",psychology:"Understand people's behaviour and improve how they are supported.",innovation:"Combine disciplines to prototype a new solution."
+engineering:"Build machines and structures.",technology:"Create apps and AI tools.",healthcare:"Care for people's health.",business:"Start and manage a business.",design:"Create useful, attractive designs.",teaching:"Teach and help others learn.",research:"Explore questions and find answers.",government:"Solve problems in society.",psychology:"Understand people and behaviour.",innovation:"Create new ideas and solutions."
 };
 function makeDynamicQuestion(kind,dimension,base,index){
- const chosen=(student[dimension]||[]).join(", ")||"your profile";
  const prompts={
- interest:"You selected "+chosen+". Which kind of challenge would you most enjoy exploring?",
- strength:"You selected "+chosen+". Which task would let you use these strengths most naturally?",
- subject:"You selected "+chosen+". Which real-world application would you most like to investigate?",
- workstyle:"You selected "+chosen+". Which working situation sounds most motivating?",
- integrated:"Considering your interests in "+student.interest.join(", ")+", strengths in "+student.strength.join(", ")+", subjects "+student.subject.join(", ")+" and preferred style of "+student.workstyle.join(", ")+", which project would you choose?"
+ interest:"What do you enjoy most?",
+ strength:"What would you like to do?",
+ subject:"Which subject area interests you?",
+ workstyle:"How would you like to work?",
+ integrated:"Which project sounds best to you?"
  };
  const choices=base.slice(index%base.length).concat(base.slice(0,index%base.length)).slice(0,4);
- return {kind:kind==="integrated"?"Your combined profile":kind.charAt(0).toUpperCase()+kind.slice(1),q:prompts[kind],a:choices.map(c=>({label:careerAnswerText[c.id],careers:[c.id]}))};
+ return {kind:kind==="integrated"?"Your overall choice":kind.charAt(0).toUpperCase()+kind.slice(1),q:prompts[kind],a:choices.map(c=>({label:careerAnswerText[c.id],careers:[c.id]}))};
 }
 function renderChallenge(){
  const base=preliminaryRanking();
