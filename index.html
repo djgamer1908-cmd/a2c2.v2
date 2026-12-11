@@ -741,6 +741,24 @@ button:hover,.btn:hover{filter:brightness(1.045);box-shadow:0 8px 22px rgba(33,5
   box-shadow:none!important;
 }
 
+
+/* Site-wide cleanup: remove the decorative corner rings/orbits from card surfaces */
+.school-card::before,.school-card::after,
+.question-card::before,.question-card::after,
+.form-card::before,.form-card::after,
+.class-option::before,.class-option::after,
+.wheel-panel::before,.wheel-panel::after,
+.detail-panel::before,.detail-panel::after,
+.school-card .orbit::before,.school-card .orbit::after,
+.school-card .orbit-two::before,.school-card .orbit-two::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  background:none!important;
+  animation:none!important;
+}
+
 </style>
 </head>
 <body><div class="app">
