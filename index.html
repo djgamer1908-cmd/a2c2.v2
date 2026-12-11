@@ -698,6 +698,30 @@ body{background:#090c12!important}.form-card,.question-card,.wheel-panel,.detail
 /* Site-wide typography: Cambria Math everywhere except the San Academy name */
 body,body *:not(.school-subtitle){font-family:"Cambria Math",Cambria,serif!important}
 .school-subtitle{font-family:"Algerian",Georgia,serif!important}
+
+/* A2C2 V2 motion layer — balanced, lightweight and layout-safe */
+:root{--a2c2-motion-ease:cubic-bezier(.22,.7,.2,1)}
+.app{position:relative;isolation:isolate}
+.app:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-image:linear-gradient(rgba(54,143,131,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(54,143,131,.12) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,black,transparent 88%);animation:a2c2GridDrift 34s linear infinite}
+@keyframes a2c2GridDrift{to{background-position:38px 38px}}
+.brand-mark,.wheel-center{animation:a2c2Breath 3.8s ease-in-out infinite}
+@keyframes a2c2Breath{0%,100%{filter:drop-shadow(0 0 0 rgba(54,143,131,0));box-shadow:0 4px 12px #101b2d40}50%{filter:drop-shadow(0 0 8px rgba(54,143,131,.35));box-shadow:0 4px 18px rgba(54,143,131,.22)}}
+.btn,button,.school-card,.form-card,.question-card,.wheel-panel,.detail-panel,.class-option,.check-option{transition:transform .24s var(--a2c2-motion-ease),box-shadow .24s var(--a2c2-motion-ease),border-color .24s ease,filter .24s ease}
+button:hover,.btn:hover{filter:brightness(1.045);box-shadow:0 8px 22px rgba(33,55,68,.14),0 0 0 1px rgba(54,143,131,.12)}
+.school-card:hover,.form-card:hover,.question-card:hover,.wheel-panel:hover,.detail-panel:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(31,49,58,.10)}
+.class-option:hover,.check-option:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(31,49,58,.08)}
+.screen.active .career-image-placeholder img{animation:a2c2PortraitReveal .65s var(--a2c2-motion-ease) both}
+@keyframes a2c2PortraitReveal{from{opacity:0;transform:translateY(10px) scale(.97);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.match-meter{position:relative;overflow:hidden}
+.match-meter:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.48) 48%,transparent 72%);transform:translateX(-120%);animation:a2c2MeterSweep 2.8s ease-in-out infinite}
+@keyframes a2c2MeterSweep{0%,35%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
+.match-track-fill{box-shadow:0 0 10px rgba(128,100,81,.22)}
+.a2c2-reveal{opacity:0;transform:translateY(18px);filter:blur(2px);transition:opacity .65s var(--a2c2-motion-ease),transform .65s var(--a2c2-motion-ease),filter .65s ease}
+.a2c2-reveal.a2c2-visible{opacity:1;transform:translateY(0);filter:blur(0)}
+.a2c2-reveal[data-a2c2-delay="1"]{transition-delay:.08s}.a2c2-reveal[data-a2c2-delay="2"]{transition-delay:.16s}.a2c2-reveal[data-a2c2-delay="3"]{transition-delay:.24s}
+@media(hover:none){.school-card:hover,.form-card:hover,.question-card:hover,.wheel-panel:hover,.detail-panel:hover,.class-option:hover,.check-option:hover{transform:none;box-shadow:var(--shadow)}}
+@media(prefers-reduced-motion:reduce){.app:before,.brand-mark,.wheel-center,.match-meter:after{animation:none!important}.a2c2-reveal{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}}
+
 </style>
 </head>
 <body><div class="app">
@@ -836,5 +860,28 @@ function explain(c){const matched=[...student.interest.filter(x=>c.interest.incl
 function spinToCareer(index,firstSpin=false){if(spinning||index<0||index>=ranked.length)return;spinning=true;const firstBtn=document.getElementById("spinButton"),anotherBtn=document.getElementById("anotherButton"),bestBtn=document.getElementById("bestMatchButton");firstBtn.disabled=true;anotherBtn.disabled=true;bestBtn.disabled=true;const selectedCareer=ranked[index],wheelSlot=careers.findIndex(c=>c.id===selectedCareer.id),slice=360/careers.length,targetAngle=wheelSlot*slice+slice/2,currentAngle=((rotation%360)+360)%360,delta=360*3+((targetAngle-currentAngle+360)%360);rotation+=delta;const needle=document.querySelector(".compass-needle");needle.style.transform="translate(-50%,-50%) rotate("+rotation+"deg)";document.getElementById("spinNote").textContent=firstSpin?"The compass is finding your strongest answer-based match…":"The compass is exploring another profession connected to your answers…";setTimeout(()=>{showCareer(index);if(!shownCareerIndices.includes(index))shownCareerIndices.push(index);firstBtn.hidden=true;anotherBtn.hidden=false;const remaining=ranked.map((c,i)=>i).filter(i=>ranked[i].score>0&&!shownCareerIndices.includes(i));anotherBtn.disabled=remaining.length===0;anotherBtn.textContent=remaining.length?"Explore another match":"No more matching careers";if(!firstSpin){bestBtn.hidden=false;bestBtn.classList.remove("slide-up");void bestBtn.offsetWidth;bestBtn.classList.add("slide-up")}bestBtn.disabled=false;spinning=false;firstBtn.disabled=false;anotherBtn.disabled=remaining.length===0},5150)}function spinWheel(){if(shownCareerIndices.length||!ranked.length)return;const bestScore=Math.max(...ranked.map(c=>c.score));const bestMatches=ranked.map((c,i)=>({career:c,i})).filter(x=>x.career.score===bestScore);const chosen=bestMatches[Math.floor(Math.random()*bestMatches.length)];spinToCareer(chosen.i,true)}function spinAnotherCareer(){if(spinning)return;const remaining=ranked.map((c,i)=>i).filter(i=>ranked[i].score>0&&!shownCareerIndices.includes(i)).sort((a,b)=>ranked[b].score-ranked[a].score);if(!remaining.length)return;const highest=ranked[remaining[0]].score;const tied=remaining.filter(i=>ranked[i].score===highest);const chosen=tied[Math.floor(Math.random()*tied.length)];spinToCareer(chosen,false)}function showBestMatch(){if(spinning||!ranked.length)return;const bestScore=Math.max(...ranked.map(c=>c.score));const bestMatches=ranked.map((c,i)=>({career:c,i})).filter(x=>x.career.score===bestScore);const chosen=bestMatches[Math.floor(Math.random()*bestMatches.length)];spinToCareer(chosen.i,false)}
 function restart(){student={name:"",grade:"",interest:[],strength:[],subject:[],workstyle:[]};document.getElementById("studentName").value="";document.querySelectorAll('input[name="studentClass"]').forEach(x=>x.checked=false);document.querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);document.getElementById("questionError").textContent="";goTo(1)}
 makeChecks();
-</script></body></html>
+</script>
+<script>
+/* Lightweight scroll reveals; content remains visible if observers are unavailable. */
+(function(){
+ const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const selectors=".school-card,.form-card,.question-card,.wheel-panel,.detail-panel,.career-heading,.career-desc,.detail-section,.disclaimer";
+ function prepare(root){
+  if(reduce||!("IntersectionObserver"in window))return;
+  const nodes=root.querySelectorAll(selectors);
+  nodes.forEach((el,i)=>{
+   if(el.dataset.a2c2RevealReady)return;
+   el.dataset.a2c2RevealReady="1";el.classList.add("a2c2-reveal");
+   el.dataset.a2c2Delay=String(i%4);
+   observer.observe(el);
+  });
+ }
+ const observer=("IntersectionObserver"in window)?new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("a2c2-visible");observer.unobserve(entry.target)}});
+ },{threshold:.12,rootMargin:"0px 0px -35px 0px"}):null;
+ if(observer){prepare(document);const watch=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1){if(node.matches&&node.matches(selectors)){node.classList.add("a2c2-reveal");observer.observe(node)}prepare(node)}})));watch.observe(document.querySelector("main")||document.body,{childList:true,subtree:true});}
+})();
+</script>
+
+</body></html>
 
