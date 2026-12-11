@@ -722,6 +722,14 @@ button:hover,.btn:hover{filter:brightness(1.045);box-shadow:0 8px 22px rgba(33,5
 @media(hover:none){.school-card:hover,.form-card:hover,.question-card:hover,.wheel-panel:hover,.detail-panel:hover,.class-option:hover,.check-option:hover{transform:none;box-shadow:var(--shadow)}}
 @media(prefers-reduced-motion:reduce){.app:before,.brand-mark,.wheel-center,.match-meter:after{animation:none!important}.a2c2-reveal{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}}
 
+
+/* Remove the decorative corner circle from all question cards */
+.question-card::after,
+#screen3 .question-card::after{
+  content:none!important;
+  display:none!important;
+}
+
 </style>
 </head>
 <body><div class="app">
