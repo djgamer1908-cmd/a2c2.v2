@@ -984,82 +984,65 @@ body:has(.app #screen1.active){
 }
 
 
-/* LIQUID GLASS SYSTEM — consistent glass treatment for every content card */
+/* LIQUID GLASS — GPU-FRIENDLY VERSION */
 :root{
-  --glass-surface:rgba(255,255,255,.30);
-  --glass-surface-strong:rgba(255,255,255,.42);
-  --glass-edge:rgba(255,255,255,.66);
-  --glass-shadow:0 18px 48px rgba(34,38,48,.12),inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(255,255,255,.16);
+  --glass-edge:rgba(211,229,246,.17);
+  --glass-shadow:0 14px 36px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);
 }
 .form-card,.question-card,.wheel-panel,.detail-panel,.match-meter,.pathway,
-.school-card,.class-option span,.check-option span{
+.school-card{
   position:relative;
   isolation:isolate;
-  border:1px solid var(--glass-edge);
-  background:var(--glass-surface);
-  -webkit-backdrop-filter:blur(24px) saturate(165%);
-  backdrop-filter:blur(24px) saturate(165%);
-  box-shadow:var(--glass-shadow);
+  border:1px solid var(--glass-edge)!important;
+  background:rgba(20,31,47,.72)!important;
+  box-shadow:var(--glass-shadow)!important;
 }
 .form-card,.question-card,.wheel-panel,.detail-panel{
-  border-radius:26px;
-}
-.form-card,.question-card,.wheel-panel,.detail-panel{
-  overflow:hidden;
+  -webkit-backdrop-filter:blur(10px) saturate(125%);
+  backdrop-filter:blur(10px) saturate(125%);
+  border-radius:22px;
 }
 .form-card:before,.question-card:before,.wheel-panel:before,.detail-panel:before{
-  content:"";
-  position:absolute;
-  inset:0 0 auto;
-  height:46%;
-  pointer-events:none;
-  border-radius:inherit;
-  background:linear-gradient(155deg,rgba(255,255,255,.38),rgba(255,255,255,.08) 42%,transparent 76%);
-  opacity:.8;
+  content:"";position:absolute;inset:0 0 auto;height:38%;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 48%,transparent 80%);
   z-index:-1;
 }
 .school-card{
-  background:linear-gradient(135deg,rgba(38,48,61,.86),rgba(22,31,45,.72));
-  border-color:rgba(255,255,255,.32);
-  box-shadow:0 24px 65px rgba(18,28,42,.24),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.08);
+  background:linear-gradient(135deg,rgba(34,49,68,.92),rgba(13,23,37,.88))!important;
+  border-color:rgba(190,220,245,.22)!important;
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+.match-meter,.pathway{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  background:rgba(255,255,255,.055)!important;
+  border-radius:14px;
 }
 .class-option span,.check-option span{
-  border-radius:14px;
-  transition:background .3s ease,border-color .3s ease,transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease;
-}
-.class-option span:hover,.check-option span:hover{
-  background:rgba(255,255,255,.52);
-  border-color:rgba(255,255,255,.9);
-  box-shadow:0 10px 26px rgba(34,38,48,.10),inset 0 1px 0 rgba(255,255,255,.85);
+  background:rgba(255,255,255,.045)!important;
+  border:1px solid rgba(210,228,246,.13)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
 .class-option input:checked+span,.check-option input:checked+span{
-  background:rgba(128,100,81,.20);
-  border-color:rgba(128,100,81,.48);
-  color:#4b392f;
-  box-shadow:0 8px 24px rgba(88,65,48,.12),inset 0 1px 0 rgba(255,255,255,.72);
+  background:rgba(93,240,168,.13)!important;
+  border-color:rgba(93,240,168,.38)!important;
+  color:#eafff5!important;
 }
-.match-meter{
-  border-radius:16px;
-  background:rgba(255,255,255,.36);
+.detail-section{border-color:rgba(210,228,246,.13)!important}
+.school-card{animation:none!important}
+.form-card,.question-card,.wheel-panel,.detail-panel{
+  transition:border-color .2s ease,background-color .2s ease!important;
 }
-.pathway{
-  border-radius:16px;
-  background:rgba(255,255,255,.24);
-}
-.detail-section{border-color:rgba(255,255,255,.48)}
 @media(hover:hover){
   .form-card:hover,.question-card:hover,.wheel-panel:hover,.detail-panel:hover{
-    transform:translateY(-3px);
-    border-color:rgba(255,255,255,.88);
-    box-shadow:0 26px 62px rgba(34,38,48,.15),inset 0 1px 0 rgba(255,255,255,.8);
+    border-color:rgba(190,220,245,.30)!important;
+    box-shadow:var(--glass-shadow)!important;
+    transform:none!important;
   }
 }
 @media(prefers-reduced-motion:reduce){
-  .form-card,.question-card,.wheel-panel,.detail-panel,.class-option span,.check-option span{transition:none}
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .form-card,.question-card,.wheel-panel,.detail-panel,.match-meter,.pathway,.class-option span,.check-option span{background:rgba(248,244,241,.94)}
-  .school-card{background:#26303d}
+  .form-card,.question-card,.wheel-panel,.detail-panel,.class-option span,.check-option span{transition:none!important}
 }
 
 </style>
@@ -1288,8 +1271,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let renderer,scene,camera,root,needle,ringA,ringB,ringC,raf=0,last=0,visible=true;
   try{
-    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
+    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:"low-power"});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.05));
     renderer.setSize(window.innerWidth,window.innerHeight,false);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -1341,13 +1324,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     const needleSpine=new THREE.Mesh(new THREE.BoxGeometry(.018,1.5,.035),gold);needleSpine.position.y=.48;needleSpine.position.z=.14;needle.add(needleSpine);
     const markerGeo=new THREE.SphereGeometry(.075,16,12);
     for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const marker=new THREE.Mesh(markerGeo,i%2?mint:gold);marker.position.set(Math.sin(a)*2.82,Math.cos(a)*2.82,.02);root.add(marker)}
-    const starCount=340,positions=new Float32Array(starCount*3),sizes=new Float32Array(starCount);
+    const starCount=110,positions=new Float32Array(starCount*3),sizes=new Float32Array(starCount);
     for(let i=0;i<starCount;i++){positions[i*3]=(Math.random()-.5)*19;positions[i*3+1]=(Math.random()-.5)*12;positions[i*3+2]=-2-Math.random()*9;sizes[i]=Math.random()}
     const starGeo=new THREE.BufferGeometry();starGeo.setAttribute("position",new THREE.BufferAttribute(positions,3));starGeo.setAttribute("aSize",new THREE.BufferAttribute(sizes,1));
     const starMat=new THREE.PointsMaterial({color:0x9fc7d9,size:.018,transparent:true,opacity:.62,sizeAttenuation:true,depthWrite:false});
     scene.add(new THREE.Points(starGeo,starMat));
     const glow=new THREE.Mesh(new THREE.CircleGeometry(3.5,64),new THREE.MeshBasicMaterial({color:0x1a9c83,transparent:true,opacity:.055,depthWrite:false}));glow.position.z=-.8;root.add(glow);
-    const resize=()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.setSize(w,h,false)};
+    const resize=()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.05));renderer.setSize(w,h,false)};
     window.addEventListener("resize",resize,{passive:true});
     document.addEventListener("visibilitychange",()=>{visible=!document.hidden;if(visible&&!raf){last=0;raf=requestAnimationFrame(render)}else if(!visible&&raf){cancelAnimationFrame(raf);raf=0}});
     let targetX=window.innerWidth<850?.72:1.5,targetY=.05,targetScale=window.innerWidth<850?.52:1.02;
@@ -1360,7 +1343,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     };
     const stageObserver=new MutationObserver(updateStage);stageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-stage"]});window.addEventListener("resize",updateStage,{passive:true});updateStage();
     let scrollY=0;window.addEventListener("scroll",()=>{scrollY=window.scrollY;},{passive:true});
-    function render(now){raf=0;if(!visible)return;const dt=Math.min((now-last)/1000||0,.04);last=now;
+    function render(now){raf=0;if(!visible)return;if(!reduce&&now-last<33){raf=requestAnimationFrame(render);return}const dt=Math.min((now-last)/1000||0,.05);last=now;
       if(!reduce){needle.rotation.z-=dt*1.32;ringA.rotation.z+=dt*.19;ringB.rotation.z-=dt*.13;ringC.rotation.z+=dt*.075;root.rotation.y+=(.11-root.rotation.y)*dt*.6;root.rotation.x+=(.12-root.rotation.x)*dt*.5;root.rotation.z+=(Math.sin(now*.00022)*.035-root.rotation.z)*dt*.6;const pageProgress=Math.min(scrollY/Math.max(1,document.documentElement.scrollHeight-window.innerHeight),1);const scrollOffset=(Number(document.documentElement.dataset.stage||1)===1)?Math.sin(pageProgress*Math.PI*2)*.58:0;root.position.x+=(targetX+scrollOffset-root.position.x)*Math.min(1,dt*1.35);root.position.y+=(targetY+Math.sin(now*.00055)*.045-root.position.y)*Math.min(1,dt*1.1);const scrollScale=Number(document.documentElement.dataset.stage||1)===1?1-pageProgress*.12:1;const desiredScale=targetScale*scrollScale;root.scale.setScalar(root.scale.x+(desiredScale-root.scale.x)*Math.min(1,dt*1.2));}
       const scrollSpin=Math.min(scrollY/1800,1);if(!reduce)root.rotation.z+=scrollSpin*dt*.12;
       renderer.render(scene,camera);raf=requestAnimationFrame(render);
