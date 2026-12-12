@@ -1045,9 +1045,55 @@ body:has(.app #screen1.active){
   .form-card,.question-card,.wheel-panel,.detail-panel,.class-option span,.check-option span{transition:none!important}
 }
 
+
+/* Full-screen ambient motion — CSS-only, compositor-friendly */
+.ambient-motion{
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  contain:strict;isolation:isolate;opacity:.9;
+}
+.ambient-motion:before{
+  content:"";position:absolute;inset:-18%;
+  background-image:
+    radial-gradient(circle,rgba(122,235,205,.72) 0 1px,transparent 1.8px),
+    radial-gradient(circle,rgba(133,185,255,.58) 0 1px,transparent 1.8px),
+    radial-gradient(circle,rgba(255,255,255,.42) 0 .8px,transparent 1.6px);
+  background-size:173px 191px,241px 227px,307px 283px;
+  background-position:0 0,71px 39px,119px 83px;
+  opacity:.26;transform:translate3d(0,0,0);
+  animation:ambientDustDrift 48s linear infinite;
+}
+.ambient-motion:after{
+  content:"";position:absolute;inset:-35% -60%;
+  background:linear-gradient(112deg,transparent 42%,rgba(93,240,168,.025) 47%,rgba(118,185,255,.09) 50%,rgba(93,240,168,.035) 53%,transparent 58%);
+  transform:translate3d(-18%,0,0) rotate(-8deg);
+  animation:ambientLightSweep 22s cubic-bezier(.45,0,.55,1) infinite alternate;
+}
+.ambient-ribbon{
+  position:absolute;left:-65vw;width:58vw;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(93,240,168,.0) 12%,rgba(93,240,168,.38) 48%,rgba(118,185,255,.18) 72%,transparent);
+  box-shadow:0 0 12px rgba(93,240,168,.13);
+  transform:rotate(-19deg) translate3d(0,0,0);
+  animation:ambientRibbonTravel 19s linear infinite;
+  will-change:transform;opacity:.52;
+}
+.ambient-ribbon:nth-child(1){top:23%;animation-duration:23s}
+.ambient-ribbon:nth-child(2){top:57%;animation-duration:29s;animation-delay:-11s;opacity:.34;transform:rotate(-19deg) scaleX(.78)}
+.ambient-ribbon:nth-child(3){top:81%;animation-duration:26s;animation-delay:-17s;opacity:.27;transform:rotate(-19deg) scaleX(.62)}
+@keyframes ambientDustDrift{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(2.5%,-1.5%,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes ambientLightSweep{0%{transform:translate3d(-13%,0,0) rotate(-8deg)}100%{transform:translate3d(13%,0,0) rotate(-8deg)}}
+@keyframes ambientRibbonTravel{0%{translate:0 0}100%{translate:190vw 0}}
+.hero-orbit-label{animation:heroLabelFloat 7s ease-in-out infinite}
+.label-east{animation-delay:-1.8s}.label-south{animation-delay:-3.6s}.label-west{animation-delay:-5.2s}
+@keyframes heroLabelFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@media(max-width:800px){.ambient-ribbon{width:82vw;opacity:.25}.ambient-motion:after{opacity:.55}}
+@media(prefers-reduced-motion:reduce){
+  .ambient-motion{display:none!important}
+  .hero-orbit-label{animation:none!important}
+}
+
 </style>
 </head>
-<body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="app">
+<body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="ambient-motion" aria-hidden="true"><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i></div><div class="app">
 <div class="journey-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="journey-progress-fill" id="journeyProgressFill"></div></div><header class="topbar"><div class="brand"><div class="brand-mark">✳</div><div>AI - Assisted Career Compass</div></div><div class="step-label" id="stepLabel">Welcome · 01 / 05</div></header>
 
 <main class="main">
