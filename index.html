@@ -872,6 +872,117 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 @media(max-width:560px){.topbar{height:66px;padding:0 15px}.brand{font-size:13px}.brand-mark{width:35px;height:35px}.step-label{font-size:9px}.main{width:calc(100% - 32px)}.landing-hero{min-height:720px;padding:70px 0 95px}.display{font-size:clamp(48px,13vw,66px)}.hero-copy .lead{font-size:15px;max-width:390px}.hero-actions{gap:17px}.hero-proof{margin-top:35px;font-size:10px}.hero-visual-space{inset:0 -12% 0 8%;opacity:.48}.hero-coordinate{font-size:8px}.landing-section{padding:75px 0}.section-heading h2,.landing-cta h2{font-size:42px}.landing-cta{padding:30px 23px;margin-bottom:55px}.landing-school{font-size:9px;gap:9px}.landing-school img{width:70px}.form-card{padding:24px 18px}.question-head h1{font-size:39px}.question-grid{gap:12px}.question-card{padding:17px}.wheel-panel,.detail-panel{padding:17px}.wheel-area{width:min(100%,310px)}.main>.screen:not(#screen1){padding:32px 0 55px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-scroll-cue span{animation:none}.feature-card,.btn,.form-card,.question-card,.wheel-panel,.detail-panel{transition:none!important}.screen{animation:none!important}}
 
+
+/* ── LANDING SCREEN ALIGNMENT FIX ────────────────────────────────────
+   The previous welcome screen used a locked, single-viewport layout.
+   The redesigned landing page has multiple sections and must flow
+   vertically; keep the hero grid aligned without clipping the page. */
+html:has(.app #screen1.active),
+body:has(.app #screen1.active){
+  height:auto!important;min-height:100%!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+}
+.app:has(#screen1.active){
+  height:auto!important;min-height:100svh!important;
+  overflow:visible!important;
+}
+.app:has(#screen1.active) .main{
+  display:block!important;position:relative;
+  width:min(1240px,calc(100% - 64px))!important;
+  height:auto!important;min-height:calc(100svh - 78px)!important;
+  min-width:0;margin:0 auto!important;padding:0!important;
+  overflow:visible!important;align-items:initial!important;
+}
+.app:has(#screen1.active) #screen1{
+  display:block!important;position:relative;width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;align-items:initial!important;
+}
+.app:has(#screen1.active) .landing-hero{
+  width:100%;min-height:min(760px,calc(100svh - 78px));
+  grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);
+  align-items:center;gap:clamp(24px,4vw,64px);
+  padding:clamp(58px,8vh,94px) 0 100px;
+}
+.app:has(#screen1.active) .hero-copy{
+  width:100%;max-width:590px;min-width:0;
+  justify-self:start;align-self:center;
+}
+.app:has(#screen1.active) .hero-copy .display{
+  max-width:100%;margin:20px 0 22px;
+}
+.app:has(#screen1.active) .hero-copy .lead{
+  max-width:490px;margin:0 0 28px;
+}
+.app:has(#screen1.active) .hero-actions{
+  display:flex;align-items:center;justify-content:flex-start;
+  gap:clamp(16px,2.2vw,28px);flex-wrap:wrap;
+}
+.app:has(#screen1.active) .hero-proof{
+  display:flex;align-items:center;gap:10px;
+  max-width:100%;margin-top:clamp(28px,5vh,48px);
+}
+.app:has(#screen1.active) .hero-visual-space{
+  width:100%;min-width:0;min-height:clamp(400px,52vw,590px);
+  align-self:center;justify-self:stretch;
+}
+.app:has(#screen1.active) .hero-scroll-cue{
+  left:0;bottom:30px;
+}
+.app:has(#screen1.active) .landing-section,
+.app:has(#screen1.active) .landing-cta,
+.app:has(#screen1.active) .landing-school{
+  width:100%;
+}
+@media(max-width:850px){
+  .app:has(#screen1.active) .main{width:calc(100% - 40px)!important;min-height:0!important}
+  .app:has(#screen1.active) .landing-hero{
+    min-height:clamp(690px,calc(100svh - 62px),820px);
+    grid-template-columns:minmax(0,1fr);align-items:center;
+    padding:76px 0 94px;
+  }
+  .app:has(#screen1.active) .hero-copy{
+    max-width:620px;justify-self:start;align-self:center;
+    padding:0;z-index:2;
+  }
+  .app:has(#screen1.active) .hero-visual-space{
+    position:absolute;inset:0 0 0 25%;width:auto;height:auto;
+    min-height:0;opacity:.5;z-index:0;pointer-events:none;
+  }
+  .app:has(#screen1.active) .hero-orbit-label span{display:none}
+  .app:has(#screen1.active) .label-west{left:2%}
+  .app:has(#screen1.active) .label-east{right:0}
+  .app:has(#screen1.active) .hero-scroll-cue{bottom:24px}
+  .app:has(#screen1.active) .landing-section{padding:78px 0}
+}
+@media(max-width:560px){
+  .app:has(#screen1.active) .main{width:calc(100% - 32px)!important}
+  .app:has(#screen1.active) .landing-hero{
+    min-height:720px;padding:68px 0 88px;
+  }
+  .app:has(#screen1.active) .hero-copy .display{
+    font-size:clamp(46px,12.5vw,64px);line-height:.99;
+    margin:18px 0 19px;
+  }
+  .app:has(#screen1.active) .hero-copy .lead{
+    max-width:390px;font-size:15px;line-height:1.65;margin-bottom:23px;
+  }
+  .app:has(#screen1.active) .hero-actions{gap:15px}
+  .app:has(#screen1.active) .hero-proof{
+    max-width:310px;margin-top:30px;font-size:10px;line-height:1.5;
+  }
+  .app:has(#screen1.active) .hero-visual-space{
+    inset:0 -8% 0 10%;opacity:.34;
+  }
+  .app:has(#screen1.active) .hero-coordinate{right:4%;bottom:4%;font-size:8px}
+  .app:has(#screen1.active) .landing-section{padding:68px 0}
+  .app:has(#screen1.active) .landing-cta{padding:28px 21px;margin-bottom:48px}
+  .app:has(#screen1.active) .landing-school{flex-wrap:wrap;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .app:has(#screen1.active) .hero-scroll-cue span{animation:none}
+}
+
 </style>
 </head>
 <body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="app">
@@ -1160,13 +1271,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     const resize=()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.setSize(w,h,false)};
     window.addEventListener("resize",resize,{passive:true});
     document.addEventListener("visibilitychange",()=>{visible=!document.hidden;if(visible&&!raf){last=0;raf=requestAnimationFrame(render)}else if(!visible&&raf){cancelAnimationFrame(raf);raf=0}});
-    let targetX=window.innerWidth<700?0:1.35,targetY=.05,targetScale=window.innerWidth<700?.72:1;
-    const updateStage=()=>{const mobile=window.innerWidth<700;const stage=document.documentElement.dataset.stage||"1";const n=Number(stage);
-      if(n<=1){targetX=mobile?.15:1.5;targetY=.02;targetScale=mobile?.72:1.02}
-      else if(n===2){targetX=mobile?.25:1.65;targetY=.05;targetScale=mobile?.72:.88}
-      else if(n===3||n===4){targetX=mobile?0:.85;targetY=0;targetScale=mobile?.76:.86}
-      else if(n===5){targetX=mobile?0:1.1;targetY=0;targetScale=mobile?.74:.9}
-      else{targetX=0;targetY=0;targetScale=.82}
+    let targetX=window.innerWidth<850?.72:1.5,targetY=.05,targetScale=window.innerWidth<850?.52:1.02;
+    const updateStage=()=>{const mobile=window.innerWidth<850;const stage=document.documentElement.dataset.stage||"1";const n=Number(stage);
+      if(n<=1){targetX=mobile?.72:1.5;targetY=.02;targetScale=mobile?.52:1.02}
+      else if(n===2){targetX=mobile?.72:1.65;targetY=.05;targetScale=mobile?.52:.88}
+      else if(n===3||n===4){targetX=mobile?.55:.85;targetY=0;targetScale=mobile?.5:.86}
+      else if(n===5){targetX=mobile?.6:1.1;targetY=0;targetScale=mobile?.5:.9}
+      else{targetX=mobile?.55:0;targetY=0;targetScale=mobile?.5:.82}
     };
     const stageObserver=new MutationObserver(updateStage);stageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-stage"]});window.addEventListener("resize",updateStage,{passive:true});updateStage();
     let scrollY=0;window.addEventListener("scroll",()=>{scrollY=window.scrollY;},{passive:true});
