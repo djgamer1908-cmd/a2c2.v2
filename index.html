@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-stage="1">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#323232"><meta name="description" content="Explore interests, strengths and possible career pathways with AI-Assisted Career Compass.">
@@ -765,13 +765,269 @@ button:hover,.btn:hover{filter:brightness(1.045);box-shadow:0 8px 22px rgba(33,5
   border-top:1px solid #303b4c!important;
 }
 
+
+/* ── ORBITAL COMPASS EXPERIENCE ───────────────────────────────────── */
+:root{color-scheme:dark;--navy:#050914;--navy2:#0a1424;--ink:#f1f5f8;--muted:#9aa9b9;--paper:#050914;--white:#0c1727;--line:#203147;--teal:#5df0a8;--gold:#e4c27b;--coral:#ff987d;--blue:#76b9ff;--shadow:0 24px 80px #0008}
+html{scroll-behavior:smooth;background:#050914}
+body{background:radial-gradient(ellipse at 72% 28%,#10243a 0%,#081323 38%,#050914 76%);color:#f1f5f8;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.17;background-image:linear-gradient(#8bb4d20b 1px,transparent 1px),linear-gradient(90deg,#8bb4d20b 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+#compassCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.app{position:relative;z-index:1;min-height:100vh}
+.topbar{height:78px;padding:0 clamp(20px,5.5vw,88px);background:#050914c9;border-bottom:1px solid #b9d9f018;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:5}
+.brand{color:#f5f8fb;gap:13px;font-size:15px;letter-spacing:-.02em}
+.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#183d3a,#0b1d2a);border:1px solid #5df0a866;color:#5df0a8;font-size:23px;box-shadow:0 0 24px #5df0a820}
+.brand small{color:#8da3b5}
+.step-label{color:#9eb1c2}
+.journey-progress{background:#14243a}.journey-progress-fill{background:linear-gradient(90deg,#5df0a8,#76b9ff);box-shadow:0 0 14px #5df0a866}
+.main{width:min(1240px,calc(100% - 48px));padding:0;align-items:stretch;display:block}
+.screen{width:100%;animation:orbitalFade .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes orbitalFade{from{opacity:0;transform:translateY(18px);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+.eyebrow,.panel-kicker{color:#5df0a8;font-size:10px;letter-spacing:.2em}
+.eyebrow-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5df0a8;margin:0 9px 1px 0;box-shadow:0 0 12px #5df0a8}
+.display{color:#f4f7fa;font-size:clamp(52px,7.2vw,94px);line-height:.98;letter-spacing:-.075em;font-weight:760}
+.display em,.section-heading h2 em,.landing-cta h2 em{color:#5df0a8;background:linear-gradient(100deg,#5df0a8,#9cf7d0 55%,#7bc7ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{color:#a6b6c6;font-size:17px;line-height:1.75;max-width:530px}
+.btn{border-radius:12px;padding:15px 21px;font-size:13px;letter-spacing:.01em}
+.primary{color:#03100d;background:linear-gradient(120deg,#5df0a8,#a0f5cd);box-shadow:0 8px 30px #5df0a82b}
+.primary:hover{background:linear-gradient(120deg,#8df6c1,#baf8dc);box-shadow:0 12px 34px #5df0a844}
+.secondary{background:#12243a;color:#dbe8f2;border:1px solid #2c4963}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 34px #0005}
+.text-link{color:#b6c5d2;text-decoration:none;font-size:13px;font-weight:700;padding:12px 0;transition:color .2s}
+.text-link:hover{color:#5df0a8}
+.landing-hero{position:relative;min-height:min(820px,calc(100svh - 78px));display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:center;padding:80px 0 110px}
+.hero-copy{position:relative;z-index:2;max-width:610px;padding:20px 0 20px 2px}
+.hero-copy .display{margin:22px 0 24px}
+.hero-copy .lead{max-width:490px;margin-bottom:29px}
+.hero-actions{display:flex;align-items:center;gap:27px;flex-wrap:wrap}
+.hero-proof{display:flex;align-items:center;gap:10px;margin-top:52px;color:#8295a8;font-size:11px;letter-spacing:.035em}
+.proof-mark{color:#e4c27b;font-size:17px}
+.hero-visual-space{position:relative;min-height:560px}
+.hero-orbit-label{position:absolute;display:flex;align-items:center;gap:9px;color:#5df0a8;font-size:10px;letter-spacing:.18em;font-weight:900;text-shadow:0 0 14px #5df0a844}
+.hero-orbit-label span{font-size:8px;color:#8398aa;font-weight:600;letter-spacing:.15em}
+.label-north{top:9%;left:53%}.label-east{right:-1%;top:49%}.label-south{bottom:7%;left:48%}.label-west{left:0;top:49%}
+.hero-coordinate{position:absolute;right:0;bottom:2%;font:10px ui-monospace,monospace;letter-spacing:.13em;color:#657e92}
+.hero-scroll-cue{position:absolute;bottom:34px;left:0;display:flex;align-items:center;gap:12px;color:#74889a;font-size:9px;letter-spacing:.2em}
+.hero-scroll-cue span{height:35px;width:1px;background:linear-gradient(#5df0a8,transparent);animation:scrollCue 1.8s ease-in-out infinite}
+@keyframes scrollCue{0%,100%{transform:scaleY(.65);transform-origin:top;opacity:.45}50%{transform:scaleY(1);opacity:1}}
+.landing-section{padding:100px 0 125px;border-top:1px solid #b9d9f014}
+.section-heading{max-width:640px;margin-bottom:45px}
+.section-heading h2,.landing-cta h2{font-size:clamp(38px,5vw,62px);line-height:1.02;letter-spacing:-.065em;margin:15px 0}
+.section-heading>p,.landing-cta p{max-width:490px;color:#94a6b7;line-height:1.7;font-size:14px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feature-card{position:relative;overflow:hidden;min-height:250px;padding:27px;border-radius:18px;border:1px solid #9bc7e51b;background:linear-gradient(145deg,#112238c9,#0a1423d9);box-shadow:inset 0 1px #ffffff08;transition:transform .35s,border-color .35s,background .35s}
+.feature-card:before{content:"";position:absolute;width:170px;height:170px;right:-100px;top:-100px;border:1px solid #5df0a833;border-radius:50%;box-shadow:0 0 0 18px #5df0a808,0 0 0 38px #5df0a805}
+.feature-card:hover{transform:translateY(-7px);border-color:#5df0a855;background:linear-gradient(145deg,#142c40,#0b1728)}
+.feature-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#5df0a815;border:1px solid #5df0a833;color:#5df0a8;font-size:21px;margin-bottom:27px}
+.feature-index{font:9px ui-monospace,monospace;color:#7790a5;letter-spacing:.15em}
+.feature-card h3{font-size:19px;letter-spacing:-.035em;margin:12px 0 9px;color:#edf5fa}
+.feature-card p{font-size:12px;line-height:1.75;color:#91a5b7;max-width:290px;margin:0}
+.feature-line{height:1px;width:42px;background:#5df0a8;margin-top:23px;box-shadow:0 0 10px #5df0a8}
+.landing-cta{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:46px clamp(25px,5vw,58px);border:1px solid #5df0a82b;border-radius:22px;background:radial-gradient(ellipse at 85% 50%,#5df0a818,transparent 48%),linear-gradient(120deg,#10243a,#0a1627);margin:0 0 75px}
+.landing-cta h2{margin:13px 0 10px}.landing-cta p{margin:0}
+.landing-school{display:flex;align-items:center;justify-content:center;gap:15px;padding:0 0 28px;color:#74899c;font-size:10px;letter-spacing:.04em}
+.landing-school img{width:95px;height:auto;max-height:38px;object-fit:contain;opacity:.8;filter:brightness(0) invert(1)}
+.landing-school strong{color:#c5d2dd}
+.main>.screen:not(#screen1){padding:65px 0 80px;min-height:calc(100svh - 150px);display:none}
+.main>.screen:not(#screen1).active{display:block}
+.form-card,.question-card,.wheel-panel,.detail-panel{background:linear-gradient(145deg,#101e30f2,#0b1625f5);border:1px solid #a9c8df20;border-radius:20px;box-shadow:0 22px 70px #0005}
+.form-card{max-width:700px;padding:clamp(25px,5vw,48px)}
+.form-card h1,.question-head h1{color:#f2f7fb}
+.form-card>p,.question-head p,.question-card>p{color:#96a9ba}
+.field-label{color:#d8e3eb;font-size:12px;letter-spacing:.03em}
+.text-input{background:#07111f;border:1px solid #2a4055;color:#eff7fc;border-radius:11px}
+.text-input::placeholder{color:#65798b}
+.text-input:focus{border-color:#5df0a8;box-shadow:0 0 0 3px #5df0a81b}
+.class-option span{background:#0b1828;border-color:#263c52;color:#c4d1dc}
+.class-option input:checked+span{background:#153d37;border-color:#5df0a8;color:#baf8dc;box-shadow:0 0 20px #5df0a81c}
+.question-card{padding:22px}
+.question-card h3{color:#eaf2f8}
+.check-option span{background:#0a1625;border-color:#24394e;color:#c3d0db}
+.check-option span:before{border-color:#526a7e}
+.check-option input:checked+span{background:#12372f;border-color:#4ecb96;color:#baf8dc}
+.check-option input:checked+span:before{background:#5df0a8;border-color:#5df0a8}
+.toast{color:#ff9d88}
+.back-link{color:#a4b4c2}.back-link:hover{color:#5df0a8}
+.panel-title{color:#f1f7fb}.panel-sub{color:#93a7b8}
+.wheel-panel,.detail-panel{padding:27px}
+.wheel{border:1px solid #5df0a855;background:conic-gradient(#1b3446,#12293b,#234255,#102438,#1b3446);box-shadow:0 0 0 9px #5df0a808,0 0 45px #5df0a815,0 18px 45px #0008}
+.wheel:after{border-color:#5df0a855}
+.wheel-label{color:#d9e8f0;text-shadow:0 1px 8px #000}
+.wheel-center{background:radial-gradient(circle at 35% 25%,#28574f,#07151c 70%);border:2px solid #a7f7d5;color:#eafff5;box-shadow:0 0 0 5px #5df0a81a,0 0 25px #5df0a866}
+.compass-needle{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #5df0a8) drop-shadow(0 0 25px #5df0a899);background:linear-gradient(90deg,#2c775e,#5df0a8 32%,#eafff5 50%,#5df0a8 68%,#22654f)}
+.compass-needle:before{background:linear-gradient(#f4fff9,#5df0a8)}
+.compass-needle:after{background:linear-gradient(#5df0a8,#174c42)}
+.wheel-area:before{border-color:#5df0a844;box-shadow:inset 0 0 25px #5df0a810,0 0 25px #5df0a81a}
+.match-meter{background:#0a1b2a;border-color:#2b4b60}
+.match-meter-label{color:#8edfc0}.match-meter-value{color:#a8f5d1}
+.match-track{background:#1c3445;border:1px solid #34566a}.match-track-fill{background:linear-gradient(90deg,#36b982,#8af3c1)}
+.pathway{background:#10263a}.pathway p,.detail-section p,.detail-section li{color:#a5b6c5}
+.detail-section{border-color:#263b50}.detail-section h4{color:#c9d8e4}
+.disclaimer{color:#788c9e!important}
+.career-empty{color:#92a7b8}.career-empty strong{color:#eaf3f8}
+.footer{color:#71869a;background:#050914}.footer-disclaimer{max-width:850px;margin:8px auto 0;line-height:1.6;color:#647b8e}
+.made-by{color:#61788b!important}
+.analysis-screen{color:#eff8fb}.analysis-title{color:#f1f8fb}.analysis-subtitle{color:#9bb0c1}
+.analysis-animation{filter:drop-shadow(0 0 30px #5df0a81c)}
+@media(max-width:850px){.landing-hero{grid-template-columns:1fr;min-height:760px;padding:90px 0 100px}.hero-copy{max-width:560px}.hero-visual-space{position:absolute;inset:0 0 0 24%;min-height:0;opacity:.62;z-index:0;pointer-events:none}.hero-copy{z-index:1}.hero-orbit-label span{display:none}.label-west{left:4%}.label-east{right:0}.feature-grid{grid-template-columns:1fr}.feature-card{min-height:210px}.landing-cta{align-items:flex-start;flex-direction:column}.main>.screen:not(#screen1){padding:42px 0 65px}}
+@media(max-width:560px){.topbar{height:66px;padding:0 15px}.brand{font-size:13px}.brand-mark{width:35px;height:35px}.step-label{font-size:9px}.main{width:calc(100% - 32px)}.landing-hero{min-height:720px;padding:70px 0 95px}.display{font-size:clamp(48px,13vw,66px)}.hero-copy .lead{font-size:15px;max-width:390px}.hero-actions{gap:17px}.hero-proof{margin-top:35px;font-size:10px}.hero-visual-space{inset:0 -12% 0 8%;opacity:.48}.hero-coordinate{font-size:8px}.landing-section{padding:75px 0}.section-heading h2,.landing-cta h2{font-size:42px}.landing-cta{padding:30px 23px;margin-bottom:55px}.landing-school{font-size:9px;gap:9px}.landing-school img{width:70px}.form-card{padding:24px 18px}.question-head h1{font-size:39px}.question-grid{gap:12px}.question-card{padding:17px}.wheel-panel,.detail-panel{padding:17px}.wheel-area{width:min(100%,310px)}.main>.screen:not(#screen1){padding:32px 0 55px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-scroll-cue span{animation:none}.feature-card,.btn,.form-card,.question-card,.wheel-panel,.detail-panel{transition:none!important}.screen{animation:none!important}}
+
+
+/* ── LANDING SCREEN ALIGNMENT FIX ────────────────────────────────────
+   The previous welcome screen used a locked, single-viewport layout.
+   The redesigned landing page has multiple sections and must flow
+   vertically; keep the hero grid aligned without clipping the page. */
+html:has(.app #screen1.active),
+body:has(.app #screen1.active){
+  height:auto!important;min-height:100%!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+}
+.app:has(#screen1.active){
+  height:auto!important;min-height:100svh!important;
+  overflow:visible!important;
+}
+.app:has(#screen1.active) .main{
+  display:block!important;position:relative;
+  width:min(1240px,calc(100% - 64px))!important;
+  height:auto!important;min-height:calc(100svh - 78px)!important;
+  min-width:0;margin:0 auto!important;padding:0!important;
+  overflow:visible!important;align-items:initial!important;
+}
+.app:has(#screen1.active) #screen1{
+  display:block!important;position:relative;width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;align-items:initial!important;
+}
+.app:has(#screen1.active) .landing-hero{
+  width:100%;min-height:min(760px,calc(100svh - 78px));
+  grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);
+  align-items:center;gap:clamp(24px,4vw,64px);
+  padding:clamp(58px,8vh,94px) 0 100px;
+}
+.app:has(#screen1.active) .hero-copy{
+  width:100%;max-width:590px;min-width:0;
+  justify-self:start;align-self:center;
+}
+.app:has(#screen1.active) .hero-copy .display{
+  max-width:100%;margin:20px 0 22px;
+}
+.app:has(#screen1.active) .hero-copy .lead{
+  max-width:490px;margin:0 0 28px;
+}
+.app:has(#screen1.active) .hero-actions{
+  display:flex;align-items:center;justify-content:flex-start;
+  gap:clamp(16px,2.2vw,28px);flex-wrap:wrap;
+}
+.app:has(#screen1.active) .hero-proof{
+  display:flex;align-items:center;gap:10px;
+  max-width:100%;margin-top:clamp(28px,5vh,48px);
+}
+.app:has(#screen1.active) .hero-visual-space{
+  width:100%;min-width:0;min-height:clamp(400px,52vw,590px);
+  align-self:center;justify-self:stretch;
+}
+.app:has(#screen1.active) .hero-scroll-cue{
+  left:0;bottom:30px;
+}
+.app:has(#screen1.active) .landing-section,
+.app:has(#screen1.active) .landing-cta,
+.app:has(#screen1.active) .landing-school{
+  width:100%;
+}
+@media(max-width:850px){
+  .app:has(#screen1.active) .main{width:calc(100% - 40px)!important;min-height:0!important}
+  .app:has(#screen1.active) .landing-hero{
+    min-height:clamp(690px,calc(100svh - 62px),820px);
+    grid-template-columns:minmax(0,1fr);align-items:center;
+    padding:76px 0 94px;
+  }
+  .app:has(#screen1.active) .hero-copy{
+    max-width:620px;justify-self:start;align-self:center;
+    padding:0;z-index:2;
+  }
+  .app:has(#screen1.active) .hero-visual-space{
+    position:absolute;inset:0 0 0 25%;width:auto;height:auto;
+    min-height:0;opacity:.5;z-index:0;pointer-events:none;
+  }
+  .app:has(#screen1.active) .hero-orbit-label span{display:none}
+  .app:has(#screen1.active) .label-west{left:2%}
+  .app:has(#screen1.active) .label-east{right:0}
+  .app:has(#screen1.active) .hero-scroll-cue{bottom:24px}
+  .app:has(#screen1.active) .landing-section{padding:78px 0}
+}
+@media(max-width:560px){
+  .app:has(#screen1.active) .main{width:calc(100% - 32px)!important}
+  .app:has(#screen1.active) .landing-hero{
+    min-height:720px;padding:68px 0 88px;
+  }
+  .app:has(#screen1.active) .hero-copy .display{
+    font-size:clamp(46px,12.5vw,64px);line-height:.99;
+    margin:18px 0 19px;
+  }
+  .app:has(#screen1.active) .hero-copy .lead{
+    max-width:390px;font-size:15px;line-height:1.65;margin-bottom:23px;
+  }
+  .app:has(#screen1.active) .hero-actions{gap:15px}
+  .app:has(#screen1.active) .hero-proof{
+    max-width:310px;margin-top:30px;font-size:10px;line-height:1.5;
+  }
+  .app:has(#screen1.active) .hero-visual-space{
+    inset:0 -8% 0 10%;opacity:.34;
+  }
+  .app:has(#screen1.active) .hero-coordinate{right:4%;bottom:4%;font-size:8px}
+  .app:has(#screen1.active) .landing-section{padding:68px 0}
+  .app:has(#screen1.active) .landing-cta{padding:28px 21px;margin-bottom:48px}
+  .app:has(#screen1.active) .landing-school{flex-wrap:wrap;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .app:has(#screen1.active) .hero-scroll-cue span{animation:none}
+}
+
 </style>
 </head>
-<body><div class="app">
+<body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="app">
 <div class="journey-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="journey-progress-fill" id="journeyProgressFill"></div></div><header class="topbar"><div class="brand"><div class="brand-mark">✳</div><div>AI - Assisted Career Compass</div></div><div class="step-label" id="stepLabel">Welcome · 01 / 05</div></header>
 
 <main class="main">
-<section class="screen active" id="screen1"><div class="welcome-school-identity"><div class="school-card"><img class="school-logo-image" src="https://www.sanacademy.edu.in/images/footer-logo.png" alt="San Academy Pallikaranai logo"><p class="school-subtitle">San Academy Pallikaranai</p></div></div><div class="intro-grid"><div class="welcome-copy"><div class="welcome-heading-row"><h1 class="display">AI - Assisted<br><em>Career Compass</em></h1><div class="website-logo-placeholder" aria-label="Website logo placeholder"><span>1:1</span><small>Website logo</small></div></div><p class="lead">A guided career discovery experience that connects what you enjoy, what you’re good at and the subjects you love with possibilities for your future.</p><button class="btn primary" onclick="goTo(2)">Start exploring <span>→</span></button></div></div></section>
+<section class="screen active" id="screen1">
+  <div class="landing-hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> FIND YOUR NEXT DIRECTION</div>
+      <h1 class="display">Your future.<br><em>In your hands.</em></h1>
+      <p class="lead">A smarter way to explore what makes you unique — and discover career paths that connect with your interests, strengths and ambitions.</p>
+      <div class="hero-actions">
+        <button class="btn primary" onclick="goTo(2)">Start your journey <span aria-hidden="true">↗</span></button>
+        <a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-proof"><span class="proof-mark">✦</span><span>Built for curious minds. Designed for your next chapter.</span></div>
+    </div>
+    <div class="hero-visual-space" aria-hidden="true">
+      <div class="hero-orbit-label label-north">N <span>YOUR DIRECTION</span></div>
+      <div class="hero-orbit-label label-east">E <span>YOUR STRENGTHS</span></div>
+      <div class="hero-orbit-label label-south">S <span>YOUR INTERESTS</span></div>
+      <div class="hero-orbit-label label-west">W <span>YOUR POSSIBILITIES</span></div>
+      <div class="hero-coordinate">13° 04' N&nbsp; / &nbsp;80° 12' E</div>
+    </div>
+    <div class="hero-scroll-cue"><span></span> SCROLL TO EXPLORE</div>
+  </div>
+  <section class="landing-section" id="how-it-works">
+    <div class="section-heading">
+      <div class="eyebrow">A CLEARER WAY FORWARD</div>
+      <h2>Not a prediction.<br><em>A starting point.</em></h2>
+      <p>Your future isn't one fixed destination. Explore the directions that feel right for you, one step at a time.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card"><div class="feature-icon">⌖</div><span class="feature-index">01 / DISCOVER</span><h3>Understand yourself</h3><p>Reflect on the interests, strengths, subjects and work styles that make you who you are.</p><div class="feature-line"></div></article>
+      <article class="feature-card"><div class="feature-icon">✳</div><span class="feature-index">02 / EXPLORE</span><h3>Challenge your thinking</h3><p>Try five quick brain-spark questions designed around your profile. No pressure, just curiosity.</p><div class="feature-line"></div></article>
+      <article class="feature-card"><div class="feature-icon">↗</div><span class="feature-index">03 / NAVIGATE</span><h3>Find possible paths</h3><p>Explore career matches, understand why they connect with you and see possible education pathways.</p><div class="feature-line"></div></article>
+    </div>
+  </section>
+  <section class="landing-cta">
+    <div><div class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Ready to find<br><em>your direction?</em></h2><p>Take a few minutes to explore the possibilities ahead.</p></div>
+    <button class="btn primary" onclick="goTo(2)">Explore my direction <span aria-hidden="true">↗</span></button>
+  </section>
+  <div class="landing-school"><img src="https://www.sanacademy.edu.in/images/footer-logo.png" alt="San Academy Pallikaranai"><span>Made for the curious minds of <strong>San Academy Pallikaranai</strong></span></div>
+</section>
 <section class="screen" id="screen2"><div class="form-card"><div class="eyebrow">Let’s get to know you · 01</div><h1>First, the basics.</h1><p>We’ll use these details to make your career exploration more relevant to your school stage.</p><label class="field-label" for="studentName">Your name</label><input class="text-input" id="studentName" type="text" maxlength="60" placeholder="Enter your full name" autocomplete="name"><span class="field-label">Which class are you studying in?</span><div class="class-grid"><label class="class-option"><input type="radio" name="studentClass" value="IX"><span>Class IX</span></label><label class="class-option"><input type="radio" name="studentClass" value="X"><span>Class X</span></label><label class="class-option"><input type="radio" name="studentClass" value="XI"><span>Class XI</span></label><label class="class-option"><input type="radio" name="studentClass" value="XII"><span>Class XII</span></label><label class="class-option"><input type="radio" name="studentClass" value="Other"><span>Other</span></label></div><div class="toast" id="detailsError"></div><div class="actions"><button class="back-link" onclick="goTo(1)">← Back</button><button class="btn primary" onclick="saveDetails()">Continue →</button></div></div></section>
 <section class="screen" id="screen3"><div class="question-wrap"><div class="question-head"><div class="eyebrow">Your profile · 02</div><h1>What makes you, you?</h1><p>Choose all that feel true across all four areas. There are no right or wrong answers.</p></div><div class="question-grid">
 <div class="question-card"><h3>✦ Interests</h3><p>What do you enjoy learning or doing?</p><div class="check-list" id="interestList"></div></div>
@@ -825,7 +1081,7 @@ workstyle:{
 };
 let student={name:"",grade:"",interest:[],strength:[],subject:[],workstyle:[]},ranked=[],currentCareer=0,spinning=false,rotation=0,shownCareerIndices=[];
 let pageTransitionBusy=false;let currentScreen=1;async function updateJourneyProgress(screen){const values={1:0,2:20,3:40,4:60,5:100,6:82};const value=values[screen]??0;const bar=document.querySelector(".journey-progress");const fill=document.getElementById("journeyProgressFill");if(fill)fill.style.width=value+"%";if(bar)bar.setAttribute("aria-valuenow",String(value))}
-async function goTo(n){if(pageTransitionBusy||n===currentScreen)return;const outgoing=document.getElementById("screen"+currentScreen),incoming=document.getElementById("screen"+n);if(!outgoing||!incoming)return;pageTransitionBusy=true;const forward=n>currentScreen;const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;let exitAnimation=null,enterAnimation=null;try{if(!reduced&&outgoing.animate){exitAnimation=outgoing.animate([{opacity:1,transform:"translate3d(0,0,0) scale(1)",filter:"blur(0px)"},{opacity:0,transform:`translate3d(${forward?-24:24}px, -6px, 0) scale(.985)`,filter:"blur(4px)"}],{duration:260,easing:"cubic-bezier(.65,0,.35,1)",fill:"both"});await exitAnimation.finished;}outgoing.classList.remove("active");incoming.classList.add("active");incoming.style.animation="none";void incoming.offsetWidth;incoming.style.animation="";if(!reduced&&incoming.animate){enterAnimation=incoming.animate([{opacity:0,transform:`translate3d(${forward?28:-28}px, 18px, 0) scale(.985)`,filter:"blur(4px)"},{opacity:1,transform:"translate3d(0,0,0) scale(1)",filter:"blur(0px)"}],{duration:520,easing:"cubic-bezier(.22,.7,.2,1)",fill:"both"});await enterAnimation.finished;}currentScreen=n;const labels=["","Welcome · 01 / 05","Your details · 02 / 05","Your profile · 03 / 05","Brain spark · 04 / 05","Career compass · 05 / 05","Analysing · 05 / 05"];document.getElementById("stepLabel").textContent=labels[n]||"";updateJourneyProgress(n);window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});}catch(e){outgoing.classList.remove("active");incoming.classList.add("active");currentScreen=n;}finally{if(exitAnimation)exitAnimation.cancel();if(enterAnimation)enterAnimation.cancel();incoming.style.opacity="";incoming.style.transform="";incoming.style.filter="";pageTransitionBusy=false;}}
+async function goTo(n){if(pageTransitionBusy||n===currentScreen)return;const outgoing=document.getElementById("screen"+currentScreen),incoming=document.getElementById("screen"+n);if(!outgoing||!incoming)return;pageTransitionBusy=true;const forward=n>currentScreen;const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;let exitAnimation=null,enterAnimation=null;try{if(!reduced&&outgoing.animate){exitAnimation=outgoing.animate([{opacity:1,transform:"translate3d(0,0,0) scale(1)",filter:"blur(0px)"},{opacity:0,transform:`translate3d(${forward?-24:24}px, -6px, 0) scale(.985)`,filter:"blur(4px)"}],{duration:260,easing:"cubic-bezier(.65,0,.35,1)",fill:"both"});await exitAnimation.finished;}outgoing.classList.remove("active");incoming.classList.add("active");incoming.style.animation="none";void incoming.offsetWidth;incoming.style.animation="";if(!reduced&&incoming.animate){enterAnimation=incoming.animate([{opacity:0,transform:`translate3d(${forward?28:-28}px, 18px, 0) scale(.985)`,filter:"blur(4px)"},{opacity:1,transform:"translate3d(0,0,0) scale(1)",filter:"blur(0px)"}],{duration:520,easing:"cubic-bezier(.22,.7,.2,1)",fill:"both"});await enterAnimation.finished;}currentScreen=n;document.documentElement.dataset.stage=String(n);const labels=["","Welcome · 01 / 05","Your details · 02 / 05","Your profile · 03 / 05","Brain spark · 04 / 05","Career compass · 05 / 05","Analysing · 05 / 05"];document.getElementById("stepLabel").textContent=labels[n]||"";updateJourneyProgress(n);window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});}catch(e){outgoing.classList.remove("active");incoming.classList.add("active");currentScreen=n;}finally{if(exitAnimation)exitAnimation.cancel();if(enterAnimation)enterAnimation.cancel();incoming.style.opacity="";incoming.style.transform="";incoming.style.filter="";pageTransitionBusy=false;}}
 async function beginAnalysis(){await goTo(6);await new Promise(resolve=>setTimeout(resolve,3200));await goTo(5)}
 function makeChecks(){Object.entries(options).forEach(([key,items])=>{const host=document.getElementById(key+"List");host.innerHTML=items.map((item,i)=>'<label class="check-option"><input type="checkbox" name="'+key+'" value="'+item.replace(/"/g,"&quot;")+'"><span>'+item+'</span></label>').join("")})}
 function saveDetails(){const name=document.getElementById("studentName").value.trim(),grade=document.querySelector('input[name="studentClass"]:checked');const error=document.getElementById("detailsError");if(!name){error.textContent="Please enter your name to continue.";return}if(!grade){error.textContent="Please choose your current class.";return}student.name=name;student.grade=grade.value;error.textContent="";goTo(3)}
@@ -945,5 +1201,94 @@ makeChecks();
 })();
 </script>
 
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.module.js";
+(() => {
+  const canvas=document.getElementById("compassCanvas");
+  if(!canvas)return;
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let renderer,scene,camera,root,needle,ringA,ringB,ringC,raf=0,last=0,visible=true;
+  try{
+    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
+    renderer.setSize(window.innerWidth,window.innerHeight,false);
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.12;
+    scene=new THREE.Scene();
+    camera=new THREE.PerspectiveCamera(35,window.innerWidth/window.innerHeight,.1,100);
+    camera.position.set(0,0,12);
+    scene.add(new THREE.AmbientLight(0x9fc8dc,1.05));
+    const key=new THREE.PointLight(0x75ffd0,3.2,24);key.position.set(3,4,6);scene.add(key);
+    const rim=new THREE.PointLight(0x438dff,2.5,22);rim.position.set(-5,-2,-1);scene.add(rim);
+    root=new THREE.Group();scene.add(root);
+    const metal=new THREE.MeshStandardMaterial({color:0x18364a,metalness:.88,roughness:.28});
+    const darkMetal=new THREE.MeshStandardMaterial({color:0x071522,metalness:.82,roughness:.3});
+    const mint=new THREE.MeshStandardMaterial({color:0x5df0a8,emissive:0x19c981,emissiveIntensity:1.45,metalness:.55,roughness:.2});
+    const pale=new THREE.MeshStandardMaterial({color:0xe9fff5,emissive:0x7fffd0,emissiveIntensity:.55,metalness:.35,roughness:.18});
+    const gold=new THREE.MeshStandardMaterial({color:0xe4c27b,metalness:.8,roughness:.23,emissive:0x5d4010,emissiveIntensity:.18});
+    const torus=(r,t,mat,segments=160)=>new THREE.Mesh(new THREE.TorusGeometry(r,t,12,segments),mat);
+    const outer=torus(2.52,.055,metal);root.add(outer);
+    const inner=torus(2.22,.018,mint);root.add(inner);
+    ringA=new THREE.Group();ringB=new THREE.Group();ringC=new THREE.Group();root.add(ringA,ringB,ringC);
+    const orbit1=torus(2.83,.012,gold);orbit1.rotation.x=.48;orbit1.rotation.y=.18;ringA.add(orbit1);
+    const orbit2=torus(3.03,.009,mint);orbit2.rotation.x=-.62;orbit2.rotation.y=.36;ringB.add(orbit2);
+    const orbit3=torus(2.68,.008,pale);orbit3.rotation.x=1.08;orbit3.rotation.y=-.24;ringC.add(orbit3);
+    const face=new THREE.Mesh(new THREE.CylinderGeometry(2.16,2.22,.18,96),darkMetal);face.rotation.x=Math.PI/2;face.position.z=-.12;root.add(face);
+    const innerFace=torus(2.03,.018,gold);innerFace.position.z=.02;root.add(innerFace);
+    const tickGroup=new THREE.Group();root.add(tickGroup);
+    for(let i=0;i<96;i++){
+      const a=i/96*Math.PI*2,major=i%8===0,medium=i%4===0;
+      const len=major?.22:medium?.14:.075;
+      const tick=new THREE.Mesh(new THREE.BoxGeometry(major?.026:.012,len,major?.035:.022),major?gold:metal);
+      tick.position.set(Math.sin(a)*(2.29-len/2),Math.cos(a)*(2.29-len/2),.075);
+      tick.rotation.z=-a;tickGroup.add(tick);
+    }
+    const cardinal=(txt,x,y,color)=>{
+      const c=document.createElement("canvas");c.width=128;c.height=128;
+      const ctx=c.getContext("2d");ctx.clearRect(0,0,128,128);ctx.font="700 48px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=12;ctx.fillText(txt,64,65);
+      const tex=new THREE.CanvasTexture(c);const m=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});
+      const sp=new THREE.Sprite(m);sp.position.set(x,y,.13);sp.scale.set(.38,.38,1);root.add(sp);
+    };
+    cardinal("N",0,1.72,"#9afbd0");cardinal("E",1.72,0,"#b4c7d8");cardinal("S",0,-1.72,"#b4c7d8");cardinal("W",-1.72,0,"#b4c7d8");
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.23,.22,48),gold);hub.rotation.x=Math.PI/2;hub.position.z=.3;root.add(hub);
+    const hubGlow=new THREE.Mesh(new THREE.SphereGeometry(.16,32,24),pale);hubGlow.position.z=.46;root.add(hubGlow);
+    needle=new THREE.Group();needle.position.z=.34;root.add(needle);
+    const shape=new THREE.Shape();shape.moveTo(0,1.82);shape.lineTo(.22,.18);shape.lineTo(.075,.27);shape.lineTo(0,.08);shape.lineTo(-.075,.27);shape.lineTo(-.22,.18);shape.closePath();
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:.065,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.025});
+    const fin=new THREE.Mesh(geo,pale);fin.position.z=.05;needle.add(fin);
+    const southShape=new THREE.Shape();southShape.moveTo(0,-1.35);southShape.lineTo(.16,-.12);southShape.lineTo(0,.05);southShape.lineTo(-.16,-.12);southShape.closePath();
+    const south=new THREE.Mesh(new THREE.ExtrudeGeometry(southShape,{depth:.05,bevelEnabled:true,bevelSegments:2,bevelSize:.025,bevelThickness:.02}),mint);south.position.z=.045;needle.add(south);
+    const needleSpine=new THREE.Mesh(new THREE.BoxGeometry(.018,1.5,.035),gold);needleSpine.position.y=.48;needleSpine.position.z=.14;needle.add(needleSpine);
+    const markerGeo=new THREE.SphereGeometry(.075,16,12);
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const marker=new THREE.Mesh(markerGeo,i%2?mint:gold);marker.position.set(Math.sin(a)*2.82,Math.cos(a)*2.82,.02);root.add(marker)}
+    const starCount=340,positions=new Float32Array(starCount*3),sizes=new Float32Array(starCount);
+    for(let i=0;i<starCount;i++){positions[i*3]=(Math.random()-.5)*19;positions[i*3+1]=(Math.random()-.5)*12;positions[i*3+2]=-2-Math.random()*9;sizes[i]=Math.random()}
+    const starGeo=new THREE.BufferGeometry();starGeo.setAttribute("position",new THREE.BufferAttribute(positions,3));starGeo.setAttribute("aSize",new THREE.BufferAttribute(sizes,1));
+    const starMat=new THREE.PointsMaterial({color:0x9fc7d9,size:.018,transparent:true,opacity:.62,sizeAttenuation:true,depthWrite:false});
+    scene.add(new THREE.Points(starGeo,starMat));
+    const glow=new THREE.Mesh(new THREE.CircleGeometry(3.5,64),new THREE.MeshBasicMaterial({color:0x1a9c83,transparent:true,opacity:.055,depthWrite:false}));glow.position.z=-.8;root.add(glow);
+    const resize=()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.setSize(w,h,false)};
+    window.addEventListener("resize",resize,{passive:true});
+    document.addEventListener("visibilitychange",()=>{visible=!document.hidden;if(visible&&!raf){last=0;raf=requestAnimationFrame(render)}else if(!visible&&raf){cancelAnimationFrame(raf);raf=0}});
+    let targetX=window.innerWidth<850?.72:1.5,targetY=.05,targetScale=window.innerWidth<850?.52:1.02;
+    const updateStage=()=>{const mobile=window.innerWidth<850;const stage=document.documentElement.dataset.stage||"1";const n=Number(stage);
+      if(n<=1){targetX=mobile?.72:1.5;targetY=.02;targetScale=mobile?.52:1.02}
+      else if(n===2){targetX=mobile?.72:1.65;targetY=.05;targetScale=mobile?.52:.88}
+      else if(n===3||n===4){targetX=mobile?.55:.85;targetY=0;targetScale=mobile?.5:.86}
+      else if(n===5){targetX=mobile?.6:1.1;targetY=0;targetScale=mobile?.5:.9}
+      else{targetX=mobile?.55:0;targetY=0;targetScale=mobile?.5:.82}
+    };
+    const stageObserver=new MutationObserver(updateStage);stageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-stage"]});window.addEventListener("resize",updateStage,{passive:true});updateStage();
+    let scrollY=0;window.addEventListener("scroll",()=>{scrollY=window.scrollY;},{passive:true});
+    function render(now){raf=0;if(!visible)return;const dt=Math.min((now-last)/1000||0,.04);last=now;
+      if(!reduce){needle.rotation.z-=dt*1.32;ringA.rotation.z+=dt*.19;ringB.rotation.z-=dt*.13;ringC.rotation.z+=dt*.075;root.rotation.y+=(.11-root.rotation.y)*dt*.6;root.rotation.x+=(.12-root.rotation.x)*dt*.5;root.rotation.z+=(Math.sin(now*.00022)*.035-root.rotation.z)*dt*.6;const pageProgress=Math.min(scrollY/Math.max(1,document.documentElement.scrollHeight-window.innerHeight),1);const scrollOffset=(Number(document.documentElement.dataset.stage||1)===1)?Math.sin(pageProgress*Math.PI*2)*.58:0;root.position.x+=(targetX+scrollOffset-root.position.x)*Math.min(1,dt*1.35);root.position.y+=(targetY+Math.sin(now*.00055)*.045-root.position.y)*Math.min(1,dt*1.1);const scrollScale=Number(document.documentElement.dataset.stage||1)===1?1-pageProgress*.12:1;const desiredScale=targetScale*scrollScale;root.scale.setScalar(root.scale.x+(desiredScale-root.scale.x)*Math.min(1,dt*1.2));}
+      const scrollSpin=Math.min(scrollY/1800,1);if(!reduce)root.rotation.z+=scrollSpin*dt*.12;
+      renderer.render(scene,camera);raf=requestAnimationFrame(render);
+    }
+    if(reduce){renderer.render(scene,camera)}else{raf=requestAnimationFrame(render)}
+  }catch(error){console.warn("Orbital compass visual unavailable; keeping the interface usable.",error);canvas.style.display="none"}
+})();
+</script>
 </body></html>
 
