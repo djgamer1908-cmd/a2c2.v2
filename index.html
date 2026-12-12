@@ -983,6 +983,85 @@ body:has(.app #screen1.active){
   .app:has(#screen1.active) .hero-scroll-cue span{animation:none}
 }
 
+
+/* LIQUID GLASS SYSTEM — consistent glass treatment for every content card */
+:root{
+  --glass-surface:rgba(255,255,255,.30);
+  --glass-surface-strong:rgba(255,255,255,.42);
+  --glass-edge:rgba(255,255,255,.66);
+  --glass-shadow:0 18px 48px rgba(34,38,48,.12),inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(255,255,255,.16);
+}
+.form-card,.question-card,.wheel-panel,.detail-panel,.match-meter,.pathway,
+.school-card,.class-option span,.check-option span{
+  position:relative;
+  isolation:isolate;
+  border:1px solid var(--glass-edge);
+  background:var(--glass-surface);
+  -webkit-backdrop-filter:blur(24px) saturate(165%);
+  backdrop-filter:blur(24px) saturate(165%);
+  box-shadow:var(--glass-shadow);
+}
+.form-card,.question-card,.wheel-panel,.detail-panel{
+  border-radius:26px;
+}
+.form-card,.question-card,.wheel-panel,.detail-panel{
+  overflow:hidden;
+}
+.form-card:before,.question-card:before,.wheel-panel:before,.detail-panel:before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:46%;
+  pointer-events:none;
+  border-radius:inherit;
+  background:linear-gradient(155deg,rgba(255,255,255,.38),rgba(255,255,255,.08) 42%,transparent 76%);
+  opacity:.8;
+  z-index:-1;
+}
+.school-card{
+  background:linear-gradient(135deg,rgba(38,48,61,.86),rgba(22,31,45,.72));
+  border-color:rgba(255,255,255,.32);
+  box-shadow:0 24px 65px rgba(18,28,42,.24),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.08);
+}
+.class-option span,.check-option span{
+  border-radius:14px;
+  transition:background .3s ease,border-color .3s ease,transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease;
+}
+.class-option span:hover,.check-option span:hover{
+  background:rgba(255,255,255,.52);
+  border-color:rgba(255,255,255,.9);
+  box-shadow:0 10px 26px rgba(34,38,48,.10),inset 0 1px 0 rgba(255,255,255,.85);
+}
+.class-option input:checked+span,.check-option input:checked+span{
+  background:rgba(128,100,81,.20);
+  border-color:rgba(128,100,81,.48);
+  color:#4b392f;
+  box-shadow:0 8px 24px rgba(88,65,48,.12),inset 0 1px 0 rgba(255,255,255,.72);
+}
+.match-meter{
+  border-radius:16px;
+  background:rgba(255,255,255,.36);
+}
+.pathway{
+  border-radius:16px;
+  background:rgba(255,255,255,.24);
+}
+.detail-section{border-color:rgba(255,255,255,.48)}
+@media(hover:hover){
+  .form-card:hover,.question-card:hover,.wheel-panel:hover,.detail-panel:hover{
+    transform:translateY(-3px);
+    border-color:rgba(255,255,255,.88);
+    box-shadow:0 26px 62px rgba(34,38,48,.15),inset 0 1px 0 rgba(255,255,255,.8);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .form-card,.question-card,.wheel-panel,.detail-panel,.class-option span,.check-option span{transition:none}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .form-card,.question-card,.wheel-panel,.detail-panel,.match-meter,.pathway,.class-option span,.check-option span{background:rgba(248,244,241,.94)}
+  .school-card{background:#26303d}
+}
+
 </style>
 </head>
 <body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="app">
