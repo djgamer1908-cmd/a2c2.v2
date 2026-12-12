@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-stage="1">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#323232"><meta name="description" content="Explore interests, strengths and possible career pathways with AI-Assisted Career Compass.">
@@ -1171,7 +1171,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     const stageObserver=new MutationObserver(updateStage);stageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-stage"]});window.addEventListener("resize",updateStage,{passive:true});updateStage();
     let scrollY=0;window.addEventListener("scroll",()=>{scrollY=window.scrollY;},{passive:true});
     function render(now){raf=0;if(!visible)return;const dt=Math.min((now-last)/1000||0,.04);last=now;
-      if(!reduce){needle.rotation.z-=dt*1.32;ringA.rotation.z+=dt*.19;ringB.rotation.z-=dt*.13;ringC.rotation.z+=dt*.075;root.rotation.y+=(.11-root.rotation.y)*dt*.6;root.rotation.x+=(.12-root.rotation.x)*dt*.5;root.rotation.z+=(Math.sin(now*.00022)*.035-root.rotation.z)*dt*.6;root.position.x+=(targetX-root.position.x)*Math.min(1,dt*1.35);root.position.y+=(targetY+Math.sin(now*.00055)*.045-root.position.y)*Math.min(1,dt*1.1);root.scale.setScalar(root.scale.x+(targetScale-root.scale.x)*Math.min(1,dt*1.2));}
+      if(!reduce){needle.rotation.z-=dt*1.32;ringA.rotation.z+=dt*.19;ringB.rotation.z-=dt*.13;ringC.rotation.z+=dt*.075;root.rotation.y+=(.11-root.rotation.y)*dt*.6;root.rotation.x+=(.12-root.rotation.x)*dt*.5;root.rotation.z+=(Math.sin(now*.00022)*.035-root.rotation.z)*dt*.6;const pageProgress=Math.min(scrollY/Math.max(1,document.documentElement.scrollHeight-window.innerHeight),1);const scrollOffset=(Number(document.documentElement.dataset.stage||1)===1)?Math.sin(pageProgress*Math.PI*2)*.58:0;root.position.x+=(targetX+scrollOffset-root.position.x)*Math.min(1,dt*1.35);root.position.y+=(targetY+Math.sin(now*.00055)*.045-root.position.y)*Math.min(1,dt*1.1);const scrollScale=Number(document.documentElement.dataset.stage||1)===1?1-pageProgress*.12:1;const desiredScale=targetScale*scrollScale;root.scale.setScalar(root.scale.x+(desiredScale-root.scale.x)*Math.min(1,dt*1.2));}
       const scrollSpin=Math.min(scrollY/1800,1);if(!reduce)root.rotation.z+=scrollSpin*dt*.12;
       renderer.render(scene,camera);raf=requestAnimationFrame(render);
     }
