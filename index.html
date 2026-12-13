@@ -1159,7 +1159,11 @@ body:has(.app #screen1.active){
 </style>
 
 <style>
-/* Loading state: dim and soften the full scene while keeping the loader crisp. */
+/* Loading state: keep the loader smooth by avoiding competing screen-entry animations
+   and an expensive full-page backdrop blur while the compass is moving. */
+.app:has(#screen6.active) #screen6{
+  animation:none!important;
+}
 body:has(#screen6.active)::after{
   content:"";
   position:fixed;
@@ -1167,8 +1171,8 @@ body:has(#screen6.active)::after{
   z-index:2;
   pointer-events:none;
   background:rgba(2,5,10,.48);
-  -webkit-backdrop-filter:blur(10px) brightness(.62);
-  backdrop-filter:blur(10px) brightness(.62);
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
 }
 body:has(#screen6.active) .app{z-index:3}
 body:has(#screen6.active) #screen6,
