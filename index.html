@@ -4,32 +4,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%23323232%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2220%22 fill=%22none%22 stroke=%22%23c6a98b%22 stroke-width=%223%22/%3E%3Cpath d=%22M42 17 35 35 17 42 24 24Z%22 fill=%22%23f8f4f1%22 stroke=%22%23c6a98b%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%223%22 fill=%22%23c6a98b%22/%3E%3C/svg%3E">
 <script>
-/* Always start a fresh page load at the top of the welcome screen. */
+/* Start at the top once the browser has restored or displayed the page. */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-(function () {
-  function resetPageToTop() {
-    const root = document.documentElement;
-    const body = document.body;
-    const app = document.querySelector(".app");
-    const main = document.querySelector(".main");
-    if (root) root.style.scrollBehavior = "auto";
-    if (body) body.style.scrollBehavior = "auto";
-    window.scrollTo(0, 0);
-    if (root) root.scrollTop = 0;
-    if (body) body.scrollTop = 0;
-    if (app) app.scrollTop = 0;
-    if (main) main.scrollTop = 0;
-  }
-  window.addEventListener("DOMContentLoaded", resetPageToTop, { once: true });
-  window.addEventListener("load", resetPageToTop, { once: true });
-  window.addEventListener("pageshow", function () {
-    resetPageToTop();
-    requestAnimationFrame(function () {
-      resetPageToTop();
-      requestAnimationFrame(resetPageToTop);
-    });
+window.addEventListener("pageshow", function () {
+  requestAnimationFrame(function () {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   });
-})();
+}, { once: true });
 </script>
 
 <meta name="theme-color" content="#323232"><meta name="description" content="Explore interests, strengths and possible career pathways with AI-Assisted Career Compass.">
