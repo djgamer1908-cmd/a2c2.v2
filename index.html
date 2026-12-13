@@ -1356,6 +1356,47 @@ body:has(#screen6.active) #screen6 .analysis-animation{
   }
 }
 
+
+/* Keep the results compass card anchored in its grid; never slide or shift it. */
+.app:has(#screen5.active) .results-layout.revealed{
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  overflow:visible!important;
+}
+.app:has(#screen5.active) .results-layout.revealed .wheel-panel{
+  position:relative!important;
+  inset:auto!important;
+  grid-column:1!important;
+  align-self:stretch!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  transform:none!important;
+  animation:none!important;
+  overflow:visible!important;
+  transition:border-color .28s ease,box-shadow .28s ease!important;
+}
+@media(hover:hover) and (pointer:fine){
+  .app:has(#screen5.active) .results-layout.revealed .wheel-panel:hover{
+    transform:none!important;
+    border-color:rgba(93,240,168,.92)!important;
+    box-shadow:
+      0 0 0 1px rgba(93,240,168,.30),
+      0 0 14px rgba(93,240,168,.26),
+      0 0 28px rgba(93,240,168,.16),
+      0 14px 34px rgba(0,0,0,.22)!important;
+  }
+}
+@media(max-width:800px){
+  .app:has(#screen5.active) .results-layout.revealed .wheel-panel{
+    grid-column:1!important;
+  }
+}
+
 </style>
 
 </head>
