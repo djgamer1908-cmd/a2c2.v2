@@ -1317,8 +1317,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let renderer,scene,camera,root,needle,ringA,ringB,ringC,raf=0,last=0,visible=true;
   try{
-    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:"low-power"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.05));
+    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
     renderer.setSize(window.innerWidth,window.innerHeight,false);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -1353,8 +1353,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
       tick.rotation.z=-a;tickGroup.add(tick);
     }
     const cardinal=(txt,x,y,color)=>{
-      const c=document.createElement("canvas");c.width=128;c.height=128;
-      const ctx=c.getContext("2d");ctx.clearRect(0,0,128,128);ctx.font="700 48px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=12;ctx.fillText(txt,64,65);
+      const c=document.createElement("canvas");c.width=256;c.height=256;
+      const ctx=c.getContext("2d");ctx.clearRect(0,0,128,128);ctx.font="700 96px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=12;ctx.fillText(txt,64,65);
       const tex=new THREE.CanvasTexture(c);const m=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});
       const sp=new THREE.Sprite(m);sp.position.set(x,y,.13);sp.scale.set(.38,.38,1);root.add(sp);
     };
@@ -1376,21 +1376,17 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     const starMat=new THREE.PointsMaterial({color:0x9fc7d9,size:.018,transparent:true,opacity:.62,sizeAttenuation:true,depthWrite:false});
     scene.add(new THREE.Points(starGeo,starMat));
     const glow=new THREE.Mesh(new THREE.CircleGeometry(3.5,64),new THREE.MeshBasicMaterial({color:0x1a9c83,transparent:true,opacity:.055,depthWrite:false}));glow.position.z=-.8;root.add(glow);
-    const resize=()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.05));renderer.setSize(w,h,false)};
+    const resize=()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h,false)};
     window.addEventListener("resize",resize,{passive:true});
     document.addEventListener("visibilitychange",()=>{visible=!document.hidden;if(visible&&!raf){last=0;raf=requestAnimationFrame(render)}else if(!visible&&raf){cancelAnimationFrame(raf);raf=0}});
-    let targetX=window.innerWidth<850?.72:1.5,targetY=.05,targetScale=window.innerWidth<850?.52:1.02;
-    const updateStage=()=>{const mobile=window.innerWidth<850;const stage=document.documentElement.dataset.stage||"1";const n=Number(stage);
-      if(n<=1){targetX=mobile?.72:1.5;targetY=.02;targetScale=mobile?.52:1.02}
-      else if(n===2){targetX=mobile?.72:1.65;targetY=.05;targetScale=mobile?.52:.88}
-      else if(n===3||n===4){targetX=mobile?.55:.85;targetY=0;targetScale=mobile?.5:.86}
-      else if(n===5){targetX=mobile?.6:1.1;targetY=0;targetScale=mobile?.5:.9}
-      else{targetX=mobile?.55:0;targetY=0;targetScale=mobile?.5:.82}
+    let targetScale=window.innerWidth<850?.45:.78;
+    const updateStage=()=>{const mobile=window.innerWidth<850;const stage=Number(document.documentElement.dataset.stage||"1");
+      targetScale=mobile?.45:(stage<=1?.78:stage===2?.74:(stage===3||stage===4)?.72:stage===5?.74:.68);
     };
     const stageObserver=new MutationObserver(updateStage);stageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-stage"]});window.addEventListener("resize",updateStage,{passive:true});updateStage();
     let scrollY=0;window.addEventListener("scroll",()=>{scrollY=window.scrollY;},{passive:true});
     function render(now){raf=0;if(!visible)return;if(!reduce&&now-last<33){raf=requestAnimationFrame(render);return}const dt=Math.min((now-last)/1000||0,.05);last=now;
-      if(!reduce){needle.rotation.z-=dt*1.32;ringA.rotation.z+=dt*.19;ringB.rotation.z-=dt*.13;ringC.rotation.z+=dt*.075;root.rotation.y+=(.11-root.rotation.y)*dt*.6;root.rotation.x+=(.12-root.rotation.x)*dt*.5;root.rotation.z+=(Math.sin(now*.00022)*.035-root.rotation.z)*dt*.6;const pageProgress=Math.min(scrollY/Math.max(1,document.documentElement.scrollHeight-window.innerHeight),1);const scrollOffset=(Number(document.documentElement.dataset.stage||1)===1)?Math.sin(pageProgress*Math.PI*2)*.58:0;root.position.x+=(targetX+scrollOffset-root.position.x)*Math.min(1,dt*1.35);root.position.y+=(targetY+Math.sin(now*.00055)*.045-root.position.y)*Math.min(1,dt*1.1);const scrollScale=Number(document.documentElement.dataset.stage||1)===1?1-pageProgress*.12:1;const desiredScale=targetScale*scrollScale;root.scale.setScalar(root.scale.x+(desiredScale-root.scale.x)*Math.min(1,dt*1.2));}
+      if(!reduce){needle.rotation.z-=dt*1.32;ringA.rotation.z+=dt*.19;ringB.rotation.z-=dt*.13;ringC.rotation.z+=dt*.075;root.rotation.y+=(.11-root.rotation.y)*dt*.6;root.rotation.x+=(.12-root.rotation.x)*dt*.5;root.rotation.z+=(Math.sin(now*.00022)*.035-root.rotation.z)*dt*.6;const halfViewH=camera.position.z*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));const halfViewW=halfViewH*camera.aspect;const compassRadius=3.15*targetScale;const edgeX=Math.max(.08,halfViewW-compassRadius-.16);const edgeY=Math.max(.08,halfViewH-compassRadius-.16);const orbitAngle=now*.000105;const travelX=Math.cos(orbitAngle)*edgeX;const travelY=Math.sin(orbitAngle)*edgeY;root.position.x+=(travelX-root.position.x)*Math.min(1,dt*1.15);root.position.y+=(travelY-root.position.y)*Math.min(1,dt*1.15);root.scale.setScalar(root.scale.x+(targetScale-root.scale.x)*Math.min(1,dt*1.2));}
       const scrollSpin=Math.min(scrollY/1800,1);if(!reduce)root.rotation.z+=scrollSpin*dt*.12;
       renderer.render(scene,camera);raf=requestAnimationFrame(render);
     }
