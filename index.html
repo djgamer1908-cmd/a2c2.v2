@@ -1092,6 +1092,55 @@ body:has(.app #screen1.active){
 }
 
 </style>
+
+<style>
+/* Loading state: dim and soften the full scene while keeping the loader crisp. */
+body:has(#screen6.active)::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:rgba(2,5,10,.48);
+  -webkit-backdrop-filter:blur(10px) brightness(.62);
+  backdrop-filter:blur(10px) brightness(.62);
+}
+body:has(#screen6.active) .app{z-index:3}
+body:has(#screen6.active) #screen6,
+body:has(#screen6.active) #screen6 .analysis-screen,
+body:has(#screen6.active) #screen6 .analysis-animation{
+  position:relative;
+  z-index:4;
+}
+/* Keep the complete animated loading compass inside its own responsive frame. */
+.app:has(#screen6.active) .analysis-animation{
+  width:min(82vw,360px)!important;
+  height:min(82vw,360px)!important;
+  overflow:visible;
+}
+.app:has(#screen6.active) .analysis-orbit.orbit-three{
+  width:min(276px,90%)!important;
+  height:min(276px,90%)!important;
+}
+.app:has(#screen6.active) .analysis-orbit.orbit-two{
+  width:min(230px,76%)!important;
+  height:min(230px,76%)!important;
+}
+.app:has(#screen6.active) .analysis-orbit:not(.orbit-two):not(.orbit-three){
+  width:min(176px,58%)!important;
+  height:min(176px,58%)!important;
+}
+@media(max-width:800px){
+  .app:has(#screen6.active) .analysis-animation{
+    width:min(82vw,360px)!important;
+    height:min(82vw,360px)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body:has(#screen6.active)::after{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+</style>
+
 </head>
 <body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="ambient-motion" aria-hidden="true"><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i></div><div class="app">
 <div class="journey-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="journey-progress-fill" id="journeyProgressFill"></div></div><header class="topbar"><div class="brand"><div class="brand-mark">✳</div><div>AI - Assisted Career Compass</div></div><div class="step-label" id="stepLabel">Welcome · 01 / 05</div></header>
@@ -1382,7 +1431,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     let targetScale=window.innerWidth<850?.45:.78;
     let targetNX=.72,targetNY=.05,scrollY=window.scrollY;
     const updateStage=()=>{const mobile=window.innerWidth<850;const stage=Number(document.documentElement.dataset.stage||"1");
-      targetScale=mobile?.45:(stage<=1?.78:stage===2?.74:(stage===3||stage===4)?.72:stage===5?.74:.68);
+      targetScale=mobile?.45:(stage<=1?.78:stage===2?.74:(stage===3||stage===4)?.72:stage===5?.74:stage===6?.52:.68);
       if(stage===1){
         const maxScroll=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
         const progress=Math.max(0,Math.min(1,scrollY/maxScroll));
