@@ -1403,6 +1403,36 @@ body:has(.app #screen1.active){
   .app:has(#screen1.active) #screen1{display:block!important}
 }
 
+
+/* Landing CTA: copy on the left, action on the right */
+.landing-cta{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:32px!important;
+  text-align:left!important;
+}
+.landing-cta-copy{
+  flex:1 1 auto!important;
+  width:auto!important;
+  max-width:720px!important;
+  min-width:0!important;
+  text-align:left!important;
+}
+.landing-cta h2{margin-left:0!important;margin-right:0!important}
+.landing-cta .btn{
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:210px;
+  align-self:center!important;
+  margin:0!important;
+}
+@media(max-width:700px){
+  .landing-cta{flex-direction:column!important;align-items:flex-start!important;gap:20px!important}
+  .landing-cta-copy{width:100%!important}
+  .landing-cta .btn{width:min(100%,360px)!important;align-self:flex-start!important}
+}
 </style>
 
 </head>
