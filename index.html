@@ -1105,6 +1105,29 @@ body:has(.app #screen1.active){
   .hero-orbit-label{animation:none!important}
 }
 
+
+/* Preserve the current dark orbital landing design; give the italic final glyph
+   its own paint area so the question mark cannot be cut by the inline text box. */
+.app:has(#screen1.active) .landing-cta h2{
+  overflow:visible!important;
+  padding-right:.42em!important;
+}
+.app:has(#screen1.active) .landing-cta h2 em{
+  display:inline-block!important;
+  padding-right:.42em!important;
+  margin-right:-.42em!important;
+  overflow:visible!important;
+  white-space:normal!important;
+  background-clip:text;
+  -webkit-background-clip:text;
+}
+@media(max-width:800px){
+  .app:has(#screen1.active) .landing-cta h2{padding-right:.3em!important}
+  .app:has(#screen1.active) .landing-cta h2 em{
+    padding-right:.3em!important;margin-right:-.3em!important;
+  }
+}
+
 </style>
 
 <style>
