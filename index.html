@@ -1404,34 +1404,39 @@ body:has(.app #screen1.active){
 }
 
 
-/* Landing CTA: copy on the left, action on the right */
+/* Landing CTA: keep the copy and button on the same horizontal line */
 .landing-cta{
-  display:flex!important;
-  flex-direction:row!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
   align-items:center!important;
   justify-content:space-between!important;
-  gap:32px!important;
+  column-gap:32px!important;
+  row-gap:0!important;
   text-align:left!important;
 }
 .landing-cta-copy{
-  flex:1 1 auto!important;
+  grid-column:1!important;
+  grid-row:1!important;
   width:auto!important;
   max-width:720px!important;
   min-width:0!important;
   text-align:left!important;
+  align-self:center!important;
 }
 .landing-cta h2{margin-left:0!important;margin-right:0!important}
 .landing-cta .btn{
-  flex:0 0 auto!important;
-  width:auto!important;
-  min-width:210px;
+  grid-column:2!important;
+  grid-row:1!important;
+  justify-self:end!important;
   align-self:center!important;
+  width:auto!important;
+  min-width:210px!important;
   margin:0!important;
 }
-@media(max-width:700px){
-  .landing-cta{flex-direction:column!important;align-items:flex-start!important;gap:20px!important}
-  .landing-cta-copy{width:100%!important}
-  .landing-cta .btn{width:min(100%,360px)!important;align-self:flex-start!important}
+@media(max-width:520px){
+  .landing-cta{grid-template-columns:minmax(0,1fr)!important;row-gap:20px!important}
+  .landing-cta-copy,.landing-cta .btn{grid-column:1!important;grid-row:auto!important}
+  .landing-cta .btn{justify-self:start!important;width:min(100%,360px)!important}
 }
 </style>
 
