@@ -1128,6 +1128,51 @@ body:has(.app #screen1.active){
   }
 }
 
+
+/* Results compass: keep the wheel inside its card at every desktop width. */
+.app:has(#screen5.active) .results-layout.revealed{
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;
+}
+.app:has(#screen5.active) .wheel-panel{
+  min-width:0!important;
+  overflow:visible!important;
+  transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease!important;
+}
+.app:has(#screen5.active) .wheel-area{
+  box-sizing:border-box;
+  width:min(100%,clamp(250px,32vw,390px))!important;
+  max-width:100%!important;
+  min-width:0!important;
+  flex:0 1 auto;
+}
+.app:has(#screen5.active) .wheel-panel:hover{
+  transform:translateY(-4px);
+  border-color:#c6a98b!important;
+  box-shadow:0 24px 55px #80645126,0 0 0 1px #c6a98b22!important;
+}
+.app:has(#screen5.active) .wheel-center{
+  transition:transform .35s ease,box-shadow .35s ease!important;
+}
+.app:has(#screen5.active) .wheel-panel:hover .wheel-center{
+  transform:scale(1.08)!important;
+  box-shadow:0 0 0 7px #c6a98b22,0 5px 16px #101b2d40!important;
+}
+@media(max-width:800px){
+  .app:has(#screen5.active) .results-layout.revealed{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .app:has(#screen5.active) .wheel-area{
+    width:min(100%,390px)!important;
+  }
+  .app:has(#screen5.active) .wheel-panel:hover{
+    transform:none;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .app:has(#screen5.active) .wheel-panel,
+  .app:has(#screen5.active) .wheel-center{transition:none!important}
+}
+
 </style>
 
 <style>
