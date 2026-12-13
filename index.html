@@ -1170,7 +1170,34 @@ body:has(#screen6.active) #screen6 .analysis-animation{
 }
 @media(prefers-reduced-motion:reduce){
  .app:has(#screen1.active) .welcome-school-identity .school-logo-image{animation:none!important}
-}</style>
+}
+
+/* Crisp cards: no glass blur; highlight the perimeter on hover. */
+.form-card,.question-card,.wheel-panel,.detail-panel,.school-card,
+.feature-card,.class-option span,.check-option span{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+@media(hover:hover){
+  .form-card:hover,.question-card:hover,.wheel-panel:hover,.detail-panel:hover,
+  .school-card:hover,.feature-card:hover,
+  .class-option:hover span,.check-option:hover span{
+    border-color:rgba(93,240,168,.82)!important;
+    box-shadow:
+      0 0 0 1px rgba(93,240,168,.24),
+      0 0 12px rgba(93,240,168,.20),
+      0 0 26px rgba(93,240,168,.13),
+      inset 0 0 12px rgba(93,240,168,.045)!important;
+  }
+}
+@media(hover:none){
+  .form-card,.question-card,.wheel-panel,.detail-panel,.school-card,
+  .feature-card,.class-option span,.check-option span{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+}
+</style>
 
 </head>
 <body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="ambient-motion" aria-hidden="true"><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i></div><div class="app">
@@ -1510,30 +1537,3 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
 </script>
 </body></html>
 
-
-
-/* Crisp cards: no glass blur; highlight the perimeter on hover. */
-.form-card,.question-card,.wheel-panel,.detail-panel,.school-card,
-.feature-card,.class-option span,.check-option span{
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-@media(hover:hover){
-  .form-card:hover,.question-card:hover,.wheel-panel:hover,.detail-panel:hover,
-  .school-card:hover,.feature-card:hover,
-  .class-option:hover span,.check-option:hover span{
-    border-color:rgba(93,240,168,.82)!important;
-    box-shadow:
-      0 0 0 1px rgba(93,240,168,.24),
-      0 0 12px rgba(93,240,168,.20),
-      0 0 26px rgba(93,240,168,.13),
-      inset 0 0 12px rgba(93,240,168,.045)!important;
-  }
-}
-@media(hover:none){
-  .form-card,.question-card,.wheel-panel,.detail-panel,.school-card,
-  .feature-card,.class-option span,.check-option span{
-    -webkit-backdrop-filter:none!important;
-    backdrop-filter:none!important;
-  }
-}
