@@ -1112,14 +1112,8 @@ body:has(.app #screen1.active){
 @keyframes ambientDustDrift{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(2.5%,-1.5%,0)}100%{transform:translate3d(0,0,0)}}
 @keyframes ambientLightSweep{0%{transform:translate3d(-13%,0,0) rotate(-8deg)}100%{transform:translate3d(13%,0,0) rotate(-8deg)}}
 @keyframes ambientRibbonTravel{0%{translate:0 0}100%{translate:190vw 0}}
-.hero-orbit-label{animation:heroLabelFloat 7s ease-in-out infinite}
-.label-east{animation-delay:-1.8s}.label-south{animation-delay:-3.6s}.label-west{animation-delay:-5.2s}
-@keyframes heroLabelFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+.ambient-motion{display:none!important}
 @media(max-width:800px){.ambient-ribbon{width:82vw;opacity:.25}.ambient-motion:after{opacity:.55}}
-@media(prefers-reduced-motion:reduce){
-  .ambient-motion{display:none!important}
-  .hero-orbit-label{animation:none!important}
-}
 
 
 /* Preserve the current dark orbital landing design; give the italic final glyph
@@ -1346,30 +1340,6 @@ body:has(#screen6.active) #screen6 .analysis-animation{
 @media(max-width:800px){
   .app:has(#screen1.active) .landing-cta{align-items:center!important}
   .app:has(#screen1.active) .landing-cta .btn{width:min(100%,360px)}
-}
-
-
-/* Results compass card hover: slide the whole card right and light its edges. */
-@media(hover:hover) and (pointer:fine){
-  .app:has(#screen5.active) .results-layout.revealed .wheel-panel:hover{
-    animation:none!important;
-    transform:translateX(12px)!important;
-    position:relative!important;
-    z-index:5!important;
-    border:1px solid rgba(93,240,168,.92)!important;
-    box-shadow:
-      0 0 0 1px rgba(93,240,168,.32),
-      0 0 14px rgba(93,240,168,.30),
-      0 0 30px rgba(93,240,168,.20),
-      0 18px 42px rgba(0,0,0,.28)!important;
-    transition:transform .32s cubic-bezier(.2,.75,.25,1),
-      border-color .32s ease,box-shadow .32s ease!important;
-  }
-}
-@media(hover:none), (prefers-reduced-motion:reduce){
-  .app:has(#screen5.active) .results-layout.revealed .wheel-panel:hover{
-    transform:none!important;
-  }
 }
 
 
