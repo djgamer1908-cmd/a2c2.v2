@@ -2,6 +2,20 @@
 <html lang="en" data-stage="1">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* Always open the welcome screen at the top, even when the browser restores an old scroll position. */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.addEventListener("pageshow", () => {
+  window.scrollTo(0, 0);
+  const main = document.querySelector(".main");
+  if (main) main.scrollTop = 0;
+  requestAnimationFrame(() => {
+    window.scrollTo(0, 0);
+    if (main) main.scrollTop = 0;
+  });
+});
+</script>
+
 <meta name="theme-color" content="#323232"><meta name="description" content="Explore interests, strengths and possible career pathways with AI-Assisted Career Compass.">
 <title>AI - Assisted Career Compass</title>
 <style>:root{--navy:#323232;--navy2:#454545;--ink:#323232;--muted:#6b625d;--paper:#DDD0C8;--white:#F8F4F1;--line:#cbbdb5;--teal:#9a7966;--gold:#c6a98b;--coral:#b98270;--blue:#9b9690;--shadow:0 18px 50px #32323218}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:flex;flex-direction:column}.topbar{height:76px;padding:0 clamp(20px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#f5f3edeb}/* Accessible journey progress indicator */
@@ -1219,6 +1233,36 @@ body:has(#screen6.active) #screen6 .analysis-animation{
   .landing-cta .btn{width:100%;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.hero-actions .text-link span{animation:none}}
+
+
+/* Final landing CTA alignment and safe text bounds. */
+.app:has(#screen1.active) .landing-cta{
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  text-align:center!important;
+}
+.app:has(#screen1.active) .landing-cta-copy{
+  width:100%;max-width:100%;min-width:0;text-align:center;
+}
+.app:has(#screen1.active) .landing-cta h2{
+  box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+  padding:0 0 .24em!important;margin:13px auto 10px!important;
+  line-height:1.18!important;overflow:visible!important;
+  overflow-wrap:normal;word-break:normal;
+  letter-spacing:-.045em;
+}
+.app:has(#screen1.active) .landing-cta h2 em{
+  display:inline;white-space:normal;overflow:visible;
+}
+.app:has(#screen1.active) .landing-cta .btn{
+  align-self:center!important;display:inline-flex;
+  align-items:center;justify-content:center;
+  margin:12px auto 0!important;text-align:center;
+}
+@media(max-width:800px){
+  .app:has(#screen1.active) .landing-cta{align-items:center!important}
+  .app:has(#screen1.active) .landing-cta .btn{width:min(100%,360px)}
+}
 
 </style>
 
