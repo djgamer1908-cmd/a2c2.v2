@@ -1412,6 +1412,53 @@ body:has(#screen6.active) #screen6 .analysis-animation{
   }
 }
 
+
+/* Landing page must flow naturally from the top; do not lock it to one viewport.
+   This also prevents the browser from restoring into the middle of its long content. */
+html:has(.app #screen1.active),
+body:has(.app #screen1.active){
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+.app:has(#screen1.active){
+  height:auto!important;
+  min-height:100vh!important;
+  min-height:100svh!important;
+  overflow:visible!important;
+}
+.app:has(#screen1.active) .main{
+  height:auto!important;
+  min-height:calc(100vh - 76px)!important;
+  min-height:calc(100svh - 76px)!important;
+  flex:1 0 auto!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  overflow:visible!important;
+  padding:clamp(20px,3vh,42px) 0!important;
+}
+.app:has(#screen1.active) #screen1{
+  display:block!important;
+  width:100%!important;
+  max-height:none!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+.app:has(#screen1.active) .intro-grid{
+  width:100%;
+  align-items:center;
+}
+@media(max-width:800px){
+  .app:has(#screen1.active) .main{
+    width:calc(100% - 32px)!important;
+    height:auto!important;
+    min-height:calc(100svh - 62px)!important;
+    padding:14px 0!important;
+  }
+  .app:has(#screen1.active) #screen1{display:block!important}
+}
+
 </style>
 
 </head>
