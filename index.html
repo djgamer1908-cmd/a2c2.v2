@@ -1139,6 +1139,35 @@ body:has(#screen6.active) #screen6 .analysis-animation{
 @media(prefers-reduced-motion:reduce){
   body:has(#screen6.active)::after{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* Restore the school identity on the welcome page */
+.app:has(#screen1.active) .landing-hero{position:relative;padding-top:clamp(112px,15vh,150px)!important}
+.app:has(#screen1.active) .welcome-school-identity{
+  position:absolute!important;top:clamp(22px,4vh,42px)!important;left:0!important;right:auto!important;
+  z-index:30!important;display:flex!important;align-items:center!important;gap:14px!important;
+  width:max-content!important;max-width:calc(100% - 8px)!important;height:auto!important;
+  margin:0!important;padding:0!important;opacity:1!important;visibility:visible!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none!important;
+}
+.app:has(#screen1.active) .welcome-school-identity .school-logo-image{
+  display:block!important;position:static!important;width:clamp(48px,5.5vw,68px)!important;
+  height:auto!important;max-width:68px!important;max-height:68px!important;object-fit:contain!important;
+  margin:0!important;padding:0!important;filter:none!important;animation:none!important;transform:none!important;
+}
+.app:has(#screen1.active) .welcome-school-identity .school-subtitle{
+  display:block!important;position:static!important;margin:0!important;padding:0!important;
+  color:var(--ink)!important;font-family:"Algerian",Georgia,serif!important;
+  font-size:clamp(17px,2vw,25px)!important;font-weight:400!important;line-height:1.15!important;
+  letter-spacing:.02em!important;text-align:left!important;white-space:normal!important;
+  visibility:visible!important;opacity:1!important;
+}
+@media(max-width:600px){
+ .app:has(#screen1.active) .landing-hero{padding-top:clamp(96px,14vh,124px)!important}
+ .app:has(#screen1.active) .welcome-school-identity{top:18px!important;gap:10px!important}
+ .app:has(#screen1.active) .welcome-school-identity .school-logo-image{width:46px!important;max-width:46px!important;max-height:46px!important}
+ .app:has(#screen1.active) .welcome-school-identity .school-subtitle{font-size:clamp(15px,4vw,20px)!important}
+}
+@media(prefers-reduced-motion:reduce){.app:has(#screen1.active) .welcome-school-identity *{animation:none!important}}
 </style>
 
 </head>
@@ -1148,6 +1177,10 @@ body:has(#screen6.active) #screen6 .analysis-animation{
 <main class="main">
 <section class="screen active" id="screen1">
   <div class="landing-hero">
+    <div class="welcome-school-identity" aria-label="San Academy Pallikaranai">
+      <img class="school-logo-image" src="/assets/logo%20without%20words.png" alt="San Academy logo">
+      <span class="school-subtitle">SAN Academy Pallikaranai</span>
+    </div>
     <div class="hero-copy">
       <div class="eyebrow"><span class="eyebrow-dot"></span> FIND YOUR NEXT DIRECTION</div>
       <h1 class="display">Your future.<br><em>In your hands.</em></h1>
