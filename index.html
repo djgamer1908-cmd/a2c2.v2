@@ -1112,8 +1112,8 @@ body:has(.app #screen1.active){
 @keyframes ambientDustDrift{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(2.5%,-1.5%,0)}100%{transform:translate3d(0,0,0)}}
 @keyframes ambientLightSweep{0%{transform:translate3d(-13%,0,0) rotate(-8deg)}100%{transform:translate3d(13%,0,0) rotate(-8deg)}}
 @keyframes ambientRibbonTravel{0%{translate:0 0}100%{translate:190vw 0}}
-.ambient-motion{display:none!important}
 @media(max-width:800px){.ambient-ribbon{width:82vw;opacity:.25}.ambient-motion:after{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.ambient-motion{display:none!important}}
 
 
 /* Preserve the current dark orbital landing design; give the italic final glyph
