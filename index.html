@@ -1354,7 +1354,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     }
     const cardinal=(txt,x,y,color)=>{
       const c=document.createElement("canvas");c.width=256;c.height=256;
-      const ctx=c.getContext("2d");ctx.clearRect(0,0,128,128);ctx.font="700 96px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=12;ctx.fillText(txt,64,65);
+      const ctx=c.getContext("2d");ctx.clearRect(0,0,256,256);ctx.font="700 96px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=12;ctx.fillText(txt,128,129);
       const tex=new THREE.CanvasTexture(c);const m=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});
       const sp=new THREE.Sprite(m);sp.position.set(x,y,.13);sp.scale.set(.38,.38,1);root.add(sp);
     };
