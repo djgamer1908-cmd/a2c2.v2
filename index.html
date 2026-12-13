@@ -1332,6 +1332,30 @@ body:has(#screen6.active) #screen6 .analysis-animation{
   .app:has(#screen1.active) .landing-cta .btn{width:min(100%,360px)}
 }
 
+
+/* Results compass card hover: slide the whole card right and light its edges. */
+@media(hover:hover) and (pointer:fine){
+  .app:has(#screen5.active) .results-layout.revealed .wheel-panel:hover{
+    animation:none!important;
+    transform:translateX(12px)!important;
+    position:relative!important;
+    z-index:5!important;
+    border:1px solid rgba(93,240,168,.92)!important;
+    box-shadow:
+      0 0 0 1px rgba(93,240,168,.32),
+      0 0 14px rgba(93,240,168,.30),
+      0 0 30px rgba(93,240,168,.20),
+      0 18px 42px rgba(0,0,0,.28)!important;
+    transition:transform .32s cubic-bezier(.2,.75,.25,1),
+      border-color .32s ease,box-shadow .32s ease!important;
+  }
+}
+@media(hover:none), (prefers-reduced-motion:reduce){
+  .app:has(#screen5.active) .results-layout.revealed .wheel-panel:hover{
+    transform:none!important;
+  }
+}
+
 </style>
 
 </head>
