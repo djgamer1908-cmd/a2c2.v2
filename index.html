@@ -1399,6 +1399,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     updateStage();
     function render(now){raf=0;if(!visible)return;if(!reduce&&now-last<33){raf=requestAnimationFrame(render);return}const dt=Math.min((now-last)/1000||0,.05);last=now;
       if(!reduce){
+        // Keep the compass internals continuously alive while its screen position
+        // only changes in response to scrolling or a screen transition.
+        needle.rotation.z-=dt*1.32;
+        ringA.rotation.z+=dt*.19;
+        ringB.rotation.z-=dt*.13;
+        ringC.rotation.z+=dt*.075;
+        root.rotation.y+=(.11-root.rotation.y)*dt*.6;
+        root.rotation.x+=(.12-root.rotation.x)*dt*.5;
+        root.rotation.z+=(Math.sin(now*.00022)*.035-root.rotation.z)*dt*.6;
         const halfViewH=camera.position.z*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
         const halfViewW=halfViewH*camera.aspect;
         const compassRadius=3.15*targetScale;
