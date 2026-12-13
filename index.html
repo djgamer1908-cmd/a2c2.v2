@@ -1380,14 +1380,36 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     window.addEventListener("resize",resize,{passive:true});
     document.addEventListener("visibilitychange",()=>{visible=!document.hidden;if(visible&&!raf){last=0;raf=requestAnimationFrame(render)}else if(!visible&&raf){cancelAnimationFrame(raf);raf=0}});
     let targetScale=window.innerWidth<850?.45:.78;
+    let targetNX=.72,targetNY=.05,scrollY=window.scrollY;
     const updateStage=()=>{const mobile=window.innerWidth<850;const stage=Number(document.documentElement.dataset.stage||"1");
       targetScale=mobile?.45:(stage<=1?.78:stage===2?.74:(stage===3||stage===4)?.72:stage===5?.74:.68);
+      if(stage===1){
+        const maxScroll=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+        const progress=Math.max(0,Math.min(1,scrollY/maxScroll));
+        targetNX=.72-1.44*progress;
+        targetNY=.05+Math.sin(progress*Math.PI)*.58;
+      }else{
+        const positions={2:[-.72,.48],3:[.72,-.48],4:[-.72,-.48],5:[.72,.48],6:[0,0]};
+        const point=positions[stage]||[0,0];targetNX=point[0];targetNY=point[1];
+      }
     };
-    const stageObserver=new MutationObserver(updateStage);stageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-stage"]});window.addEventListener("resize",updateStage,{passive:true});updateStage();
-    let scrollY=0;window.addEventListener("scroll",()=>{scrollY=window.scrollY;},{passive:true});
+    const stageObserver=new MutationObserver(updateStage);stageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-stage"]});
+    window.addEventListener("resize",updateStage,{passive:true});
+    window.addEventListener("scroll",()=>{scrollY=window.scrollY;if(Number(document.documentElement.dataset.stage||"1")===1)updateStage();},{passive:true});
+    updateStage();
     function render(now){raf=0;if(!visible)return;if(!reduce&&now-last<33){raf=requestAnimationFrame(render);return}const dt=Math.min((now-last)/1000||0,.05);last=now;
-      if(!reduce){needle.rotation.z-=dt*1.32;ringA.rotation.z+=dt*.19;ringB.rotation.z-=dt*.13;ringC.rotation.z+=dt*.075;root.rotation.y+=(.11-root.rotation.y)*dt*.6;root.rotation.x+=(.12-root.rotation.x)*dt*.5;root.rotation.z+=(Math.sin(now*.00022)*.035-root.rotation.z)*dt*.6;const halfViewH=camera.position.z*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));const halfViewW=halfViewH*camera.aspect;const compassRadius=3.15*targetScale;const edgeX=Math.max(.08,halfViewW-compassRadius-.16);const edgeY=Math.max(.08,halfViewH-compassRadius-.16);const orbitAngle=now*.000105;const travelX=Math.cos(orbitAngle)*edgeX;const travelY=Math.sin(orbitAngle)*edgeY;root.position.x+=(travelX-root.position.x)*Math.min(1,dt*1.15);root.position.y+=(travelY-root.position.y)*Math.min(1,dt*1.15);root.scale.setScalar(root.scale.x+(targetScale-root.scale.x)*Math.min(1,dt*1.2));}
-      const scrollSpin=Math.min(scrollY/1800,1);if(!reduce)root.rotation.z+=scrollSpin*dt*.12;
+      if(!reduce){
+        const halfViewH=camera.position.z*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
+        const halfViewW=halfViewH*camera.aspect;
+        const compassRadius=3.15*targetScale;
+        const edgeX=Math.max(.08,halfViewW-compassRadius-.16);
+        const edgeY=Math.max(.08,halfViewH-compassRadius-.16);
+        const destinationX=targetNX*edgeX,destinationY=targetNY*edgeY;
+        const easing=Math.min(1,dt*1.35);
+        root.position.x+=(destinationX-root.position.x)*easing;
+        root.position.y+=(destinationY-root.position.y)*easing;
+        root.scale.setScalar(root.scale.x+(targetScale-root.scale.x)*Math.min(1,dt*1.2));
+      }
       renderer.render(scene,camera);raf=requestAnimationFrame(render);
     }
     if(reduce){renderer.render(scene,camera)}else{raf=requestAnimationFrame(render)}
