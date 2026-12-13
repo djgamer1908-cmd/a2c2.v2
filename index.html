@@ -3,17 +3,32 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
-/* Always open the welcome screen at the top, even when the browser restores an old scroll position. */
+/* Always start a fresh page load at the top of the welcome screen. */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-window.addEventListener("pageshow", () => {
-  window.scrollTo(0, 0);
-  const main = document.querySelector(".main");
-  if (main) main.scrollTop = 0;
-  requestAnimationFrame(() => {
+(function () {
+  function resetPageToTop() {
+    const root = document.documentElement;
+    const body = document.body;
+    const app = document.querySelector(".app");
+    const main = document.querySelector(".main");
+    if (root) root.style.scrollBehavior = "auto";
+    if (body) body.style.scrollBehavior = "auto";
     window.scrollTo(0, 0);
+    if (root) root.scrollTop = 0;
+    if (body) body.scrollTop = 0;
+    if (app) app.scrollTop = 0;
     if (main) main.scrollTop = 0;
+  }
+  window.addEventListener("DOMContentLoaded", resetPageToTop, { once: true });
+  window.addEventListener("load", resetPageToTop, { once: true });
+  window.addEventListener("pageshow", function () {
+    resetPageToTop();
+    requestAnimationFrame(function () {
+      resetPageToTop();
+      requestAnimationFrame(resetPageToTop);
+    });
   });
-});
+})();
 </script>
 
 <meta name="theme-color" content="#323232"><meta name="description" content="Explore interests, strengths and possible career pathways with AI-Assisted Career Compass.">
