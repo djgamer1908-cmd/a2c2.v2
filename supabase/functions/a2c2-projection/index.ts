@@ -54,7 +54,11 @@ Deno.serve(async (req: Request) => {
     if (action === "setup_global") {
       const presenterToken = randomHex(32);
       const now = new Date();
-      const { error } = await admin.from("projection_sessions").upsert({
+      const { data: existing, error: lookupError } = await admin.from("projection_sessions")
+        .select("id").eq("id", globalRoomId).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (existing) return json({ error: "Permanent projection is already configured on the presenter device." }, 409);
+      const { error } = await admin.from("projection_sessions").insert({
         id: globalRoomId,
         presenter_token_hash: await sha256(presenterToken),
         display_token_hash: await sha256("a2c2-public-global-display-channel"),
@@ -62,7 +66,7 @@ Deno.serve(async (req: Request) => {
         match_percent: null,
         updated_at: now.toISOString(),
         expires_at: new Date(now.getTime() + 3650 * 24 * 60 * 60 * 1000).toISOString(),
-      }, { onConflict: "id" });
+      });
       if (error) throw error;
       return json({ ok: true, presenterToken, publicUrl: "/projection" });
     }
