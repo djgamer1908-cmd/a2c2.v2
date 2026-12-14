@@ -1476,6 +1476,7 @@ body:has(.app #screen1.active){
 @media(max-width:600px){#screen3 .question-grid,#screen4 #challengeQuestions{grid-template-columns:minmax(0,1fr)!important}}
 @media(prefers-reduced-motion:reduce){#screen3 .check-option span,#screen4 #challengeQuestions .check-option span{transition:none!important}}
 .joint-match-note{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding:11px 13px;border:1px solid #c6a98b;border-radius:12px;background:#eee4dd;color:#5d4537;font-size:12px;line-height:1.45}.joint-match-note strong{font-size:11px;letter-spacing:.08em;text-transform:uppercase}.joint-match-note span{color:#6b625d}
+.match-meter-note{margin-top:7px;color:#777f83;font-size:10px;line-height:1.4}
 </style>
 
 </head>
@@ -1713,8 +1714,17 @@ const SCENARIO_SECONDARY={
  innovation:["engineering","design","business"]
 };
 function scenarioRelevance(primary,id){return primary===id?1:(SCENARIO_SECONDARY[primary]||[]).includes(id)?.25:0}
+function applyRelativeMatchPercentages(list){
+ const bestScore=Math.max(0,...list.map(c=>Number(c.score)||0));
+ list.forEach(c=>{
+  // The strongest career for this profile is the 100% reference point.
+  // Other careers are shown as a proportion of that strongest raw score.
+  c.matchPercent=bestScore>0?Math.round(Math.max(0,Math.min(100,(c.score/bestScore)*100))):0;
+ });
+ return list;
+}
 function scoreProfile(){
- return careers.map(c=>{
+ const list=careers.map(c=>{
   const dimensionScores={};
   ["interest","strength","subject","workstyle"].forEach(key=>{
    const selected=student[key]||[];
@@ -1725,10 +1735,14 @@ function scoreProfile(){
   const scenarioScore=answers.reduce((sum,a)=>sum+scenarioRelevance(a.o.primaryCareer||a.o.careers?.[0],c.id)*(SCORE_WEIGHTS.scenario/4),0);
   const checklistScore=Object.values(dimensionScores).reduce((a,b)=>a+b,0);
   const score=checklistScore+scenarioScore;
-  return {...c,dimensionScores,checklistScore,questionScore:scenarioScore,score,matchPercent:Math.round(Math.max(0,Math.min(100,score)))};
+  return {...c,dimensionScores,checklistScore,questionScore:scenarioScore,score,matchPercent:0};
  }).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+ return applyRelativeMatchPercentages(list);
 }
-function assignUniqueMatchPercentages(list){list.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));list.forEach(c=>c.matchPercent=Math.round(Math.max(0,Math.min(100,c.score))))}
+function assignUniqueMatchPercentages(list){
+ list.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+ applyRelativeMatchPercentages(list);
+}
 function preliminaryRanking(){
  return careers.map(c=>({...c,score:["interest","strength","subject","workstyle"].reduce((sum,key)=>{
   const selected=student[key]||[],matched=selected.filter(v=>(careerAffinity[key][v]||[]).includes(c.id)).length;
@@ -1785,7 +1799,7 @@ function checkChallenge(){
  document.getElementById("challengeError").textContent="";document.getElementById("challengeContinueRow").hidden=false;buildWheel();
 }
 function buildWheel(){const wheel=document.getElementById("careerWheel"),labels=document.getElementById("wheelLabels"),layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails");layout.classList.remove("revealed");details.style.display="none";document.getElementById("anotherButton").hidden=true;document.getElementById("spinButton").hidden=false;wheel.style.transition="none";wheel.style.transform="rotate(0deg)";const needle=document.querySelector(".compass-needle");needle.style.transition="none";needle.style.transform="translate(-50%,-50%) rotate(0deg)";void needle.offsetWidth;needle.style.transition="transform 5s cubic-bezier(.12,.72,.18,1)";rotation=0;const colors=["#c7ced2","#aeb9bf","#d8dddf","#b9c3c7","#d0d6d8","#a6b3b9","#dce0e1","#b4c0c4","#cbd2d4","#aebbc0"];const slice=360/careers.length;wheel.style.background="conic-gradient("+careers.map((c,i)=>colors[i%colors.length]+" "+(i*slice)+"deg "+((i+1)*slice)+"deg").join(",")+")";labels.innerHTML=careers.map((c,i)=>{const angle=(i*slice+slice/2-90)*Math.PI/180,r=36;const x=50+Math.cos(angle)*r,y=50+Math.sin(angle)*r;return '<div class="wheel-label" style="left:'+x+'%;top:'+y+'%">'+c.short+'</div>'}).join("")}
-function showCareer(index){if(!ranked.length)return;currentCareer=(index+ranked.length)%ranked.length;const c=ranked[currentCareer],match=c.matchPercent||0,tiedCareers=ranked.filter(item=>Math.abs(item.score-c.score)<1e-9),tieNote=tiedCareers.length>1?'<div class="joint-match-note" role="status"><strong>Joint match</strong><span>Your answers connect equally with '+tiedCareers.filter(item=>item.id!==c.id).map(item=>item.name).join(', ')+'. Explore each path before deciding.</span></div>':'';const layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails"),wheel=document.getElementById("careerWheel");layout.classList.add("revealed");details.style.display="flex";const slice=360/careers.length,selectedSlot=careers.findIndex(item=>item.id===c.id),colors=["#c7ced2","#aeb9bf","#d8dddf","#b9c3c7","#d0d6d8","#a6b3b9","#dce0e1","#b4c0c4","#cbd2d4","#aebbc0"];wheel.style.background="conic-gradient("+careers.map((item,i)=>{const color=i===selectedSlot?"#36a875":colors[i%colors.length];return color+" "+(i*slice)+"deg "+((i+1)*slice)+"deg"}).join(",")+")";details.innerHTML='<div class="career-details-scroll"><div class="career-heading"><div class="career-title-row"><div class="career-title-copy"><div class="panel-kicker">Career path '+String(currentCareer+1).padStart(2,"0")+'</div><h2>'+c.name+'</h2><div class="match-meter" role="img" aria-label="Career compatibility: '+match+' percent"><div class="match-meter-top"><span class="match-meter-label">CAREER COMPATIBILITY</span><strong class="match-meter-value">'+match+'%</strong></div><div class="match-track"><div class="match-track-fill" style="width:'+match+'%"></div></div></div>'+tieNote+'</div><div class="career-image-placeholder"><img src="assets/professions/'+c.id+'.webp" alt="'+c.name+' professional portrait" loading="eager" decoding="sync" fetchpriority="high"></div></div></div><p class="career-desc">'+c.desc+'</p><div class="detail-section"><h4>Future scope</h4><p>'+c.scope+'</p></div><div class="detail-section"><h4>Indian education pathway</h4><div class="pathway">'+pathway(c)+'</div></div><div class="detail-section"><h4>Why it appeared for you</h4><p>'+explain(c)+'</p></div>'+(match<60?'<div class="detail-section low-match-explanation"><h4>Why is my match score below 60%?</h4><p>'+lowMatchExplanation(c)+'</p></div>':'')+'</div>';}
+function showCareer(index){if(!ranked.length)return;currentCareer=(index+ranked.length)%ranked.length;const c=ranked[currentCareer],match=c.matchPercent||0,tiedCareers=ranked.filter(item=>Math.abs(item.score-c.score)<1e-9),tieNote=tiedCareers.length>1?'<div class="joint-match-note" role="status"><strong>Joint match</strong><span>Your answers connect equally with '+tiedCareers.filter(item=>item.id!==c.id).map(item=>item.name).join(', ')+'. Explore each path before deciding.</span></div>':'';const layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails"),wheel=document.getElementById("careerWheel");layout.classList.add("revealed");details.style.display="flex";const slice=360/careers.length,selectedSlot=careers.findIndex(item=>item.id===c.id),colors=["#c7ced2","#aeb9bf","#d8dddf","#b9c3c7","#d0d6d8","#a6b3b9","#dce0e1","#b4c0c4","#cbd2d4","#aebbc0"];wheel.style.background="conic-gradient("+careers.map((item,i)=>{const color=i===selectedSlot?"#36a875":colors[i%colors.length];return color+" "+(i*slice)+"deg "+((i+1)*slice)+"deg"}).join(",")+")";details.innerHTML='<div class="career-details-scroll"><div class="career-heading"><div class="career-title-row"><div class="career-title-copy"><div class="panel-kicker">Career path '+String(currentCareer+1).padStart(2,"0")+'</div><h2>'+c.name+'</h2><div class="match-meter" role="img" aria-label="Career compatibility: '+match+' percent"><div class="match-meter-top"><span class="match-meter-label">RELATIVE COMPATIBILITY</span><strong class="match-meter-value">'+match+'%</strong></div><div class="match-track"><div class="match-track-fill" style="width:'+match+'%"></div></div><div class="match-meter-note">100% represents your strongest match among the 10 career paths, not a probability of success.</div></div>'+tieNote+'</div><div class="career-image-placeholder"><img src="assets/professions/'+c.id+'.webp" alt="'+c.name+' professional portrait" loading="eager" decoding="sync" fetchpriority="high"></div></div></div><p class="career-desc">'+c.desc+'</p><div class="detail-section"><h4>Future scope</h4><p>'+c.scope+'</p></div><div class="detail-section"><h4>Indian education pathway</h4><div class="pathway">'+pathway(c)+'</div></div><div class="detail-section"><h4>Why it appeared for you</h4><p>'+explain(c)+'</p></div>'+(match<60?'<div class="detail-section low-match-explanation"><h4>Why is my match score below 60%?</h4><p>'+lowMatchExplanation(c)+'</p></div>':'')+'</div>';}
 function pathway(c){
  const grade=student.grade;
  const after10={
