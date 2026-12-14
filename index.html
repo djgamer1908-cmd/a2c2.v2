@@ -1574,7 +1574,7 @@ function preloadAllCareerPortraits(){
  return Promise.all(careers.map(c=>preloadCareerPortrait(c.id)));
 }
 // Derive every checklist mapping from the visible career profiles to prevent scoring drift.
-const const OPTION_ALIASES={
+const OPTION_ALIASES={
  interest:{
  "Building things and systems":"Building and improving systems",
  "Exploring technology and AI":"Exploring technology, AI and data",
