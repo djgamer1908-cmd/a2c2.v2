@@ -1792,5 +1792,23 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
   }catch(error){console.warn("Orbital compass visual unavailable; keeping the interface usable.",error);canvas.style.display="none"}
 })();
 </script>
+
+/* Match the V0 checklist layout: three equal cards across on desktop,
+   with the fourth card flowing onto the next row; stack on smaller screens. */
+#screen3 .question-wrap{max-width:930px!important}
+#screen3 .question-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:15px!important;
+  align-items:stretch;
+}
+#screen3 .question-card,
+#screen3 .question-card:nth-child(n){
+  grid-column:auto!important;
+}
+@media(max-width:800px){
+  #screen3 .question-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+
 </body></html>
 
