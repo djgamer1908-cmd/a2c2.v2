@@ -1612,8 +1612,59 @@ const const OPTION_ALIASES={
  "Working independently":"Working independently with focus"
  }
 };
+// Explicit, audited mappings: every career has meaningful matches in all four dimensions.
+const CAREER_OPTION_MAP={
+ interest:{
+  "Building things and systems":["engineering","technology","innovation"],
+  "Exploring technology and AI":["technology","engineering","research","innovation"],
+  "Helping people and communities":["healthcare","teaching","psychology","government"],
+  "Understanding business and money":["business","government","innovation"],
+  "Creating visual experiences":["design","technology","innovation"],
+  "Teaching and sharing ideas":["teaching","psychology","government"],
+  "Investigating how things work":["research","engineering","healthcare"],
+  "Improving society":["government","healthcare","teaching"],
+  "Understanding human behaviour":["psychology","healthcare","design"],
+  "Inventing new solutions":["innovation","business","engineering","design"]
+ },
+ strength:{
+  "Logical thinking":["engineering","technology","research","innovation"],
+  "Creative thinking":["design","innovation","teaching"],
+  "Communication":["teaching","business","government","psychology"],
+  "Leadership":["business","government","teaching","innovation"],
+  "Empathy":["healthcare","psychology","teaching"],
+  "Numerical skills":["engineering","technology","business","research"],
+  "Attention to detail":["healthcare","research","engineering","design"],
+  "Practical problem-solving":["engineering","technology","innovation"],
+  "Research and curiosity":["research","healthcare","psychology"],
+  "Adaptability":["innovation","technology","design"]
+ },
+ subject:{
+  "Mathematics":["engineering","technology","research","business"],
+  "Physics":["engineering","research","innovation"],
+  "Chemistry":["healthcare","engineering","research"],
+  "Biology":["healthcare","research","psychology"],
+  "Computer Science":["technology","engineering","innovation"],
+  "Artificial Intelligence":["technology","research","innovation"],
+  "Statistics":["research","business","psychology","government"],
+  "English":["teaching","government","psychology","design"],
+  "Economics":["business","government","research"],
+  "Entrepreneurship":["business","innovation","design"]
+ },
+ workstyle:{
+  "Building and testing":["engineering","technology","innovation"],
+  "Using digital tools":["technology","design","business"],
+  "Researching first":["research","healthcare","government"],
+  "Analysing evidence":["research","engineering","government"],
+  "Designing and creating":["design","innovation","teaching"],
+  "Teaching or guiding":["teaching","psychology"],
+  "Working with people":["healthcare","psychology","business"],
+  "Collaborating in a team":["engineering","business","teaching","government"],
+  "Leading a project":["business","government","innovation"],
+  "Working independently":["research","design","technology"]
+ }
+};
 const careerAffinity=Object.fromEntries(["interest","strength","subject","workstyle"].map(key=>[
- key,Object.fromEntries(options[key].map(option=>{const legacy=OPTION_ALIASES[key]?.[option]||option;return [option,careers.filter(c=>c[key].includes(legacy)).map(c=>c.id)]}))
+ key,Object.fromEntries(options[key].map(option=>[option,CAREER_OPTION_MAP[key][option]||[]]))
 ]));
 let student={name:"",grade:"",interest:[],strength:[],subject:[],workstyle:[]},ranked=[],currentCareer=0,spinning=false,rotation=0,shownCareerIndices=[];
 let pageTransitionBusy=false;let currentScreen=1;function updateJourneyProgress(screen){const values={1:0,2:20,3:40,4:60,5:100,6:82};const value=values[screen]??0;const bar=document.querySelector(".journey-progress");const fill=document.getElementById("journeyProgressFill");if(fill)fill.style.width=value+"%";if(bar)bar.setAttribute("aria-valuenow",String(value))}
@@ -1647,14 +1698,20 @@ function showResults(){
  error.textContent="";ranked=scoreProfile();shownCareerIndices=[];document.getElementById("greetingName").textContent=student.name;buildWheel();renderChallenge();goTo(4);
 }
 const SCORE_WEIGHTS={interest:15,strength:20,subject:15,workstyle:15,scenario:35};
+// Keep secondary relevance selective and consistent across primary career choices.
 const SCENARIO_SECONDARY={
- engineering:["technology","innovation","research"],technology:["engineering","research","innovation","design"],
- healthcare:["psychology","research","teaching","government"],business:["government","innovation","technology"],
- design:["innovation","technology","teaching","psychology"],teaching:["psychology","government","healthcare","design"],
- research:["technology","engineering","healthcare","psychology","innovation"],government:["business","teaching","psychology","healthcare"],
- psychology:["healthcare","teaching","research","government"],innovation:["engineering","technology","design","research","business"]
+ engineering:["technology","innovation","research"],
+ technology:["engineering","research","design"],
+ healthcare:["psychology","research","teaching"],
+ business:["government","innovation","technology"],
+ design:["innovation","technology","psychology"],
+ teaching:["psychology","government","design"],
+ research:["technology","engineering","healthcare"],
+ government:["business","teaching","psychology"],
+ psychology:["healthcare","teaching","research"],
+ innovation:["engineering","design","business"]
 };
-function scenarioRelevance(primary,id){return primary===id?1:(SCENARIO_SECONDARY[primary]||[]).includes(id)?.35:0}
+function scenarioRelevance(primary,id){return primary===id?1:(SCENARIO_SECONDARY[primary]||[]).includes(id)?.25:0}
 function scoreProfile(){
  return careers.map(c=>{
   const dimensionScores={};
