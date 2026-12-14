@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
         id: roomId,
         presenter_token_hash: await sha256(presenterToken),
         display_token_hash: await sha256(displayToken),
-        expires_at: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
+        expires_at: new Date(Date.now() + 3650 * 24 * 60 * 60 * 1000).toISOString(),
       });
       if (error) throw error;
       return json({ roomId, presenterToken, displayToken });
