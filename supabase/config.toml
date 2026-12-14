@@ -1,0 +1,4 @@
+project_id = "nzlfwbpjjcnsvfdxhaou"
+
+[functions.a2c2-projection]
+verify_jwt = false
