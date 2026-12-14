@@ -1799,7 +1799,7 @@ function checkChallenge(){
  document.getElementById("challengeError").textContent="";document.getElementById("challengeContinueRow").hidden=false;buildWheel();
 }
 function buildWheel(){const wheel=document.getElementById("careerWheel"),labels=document.getElementById("wheelLabels"),layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails");layout.classList.remove("revealed");details.style.display="none";document.getElementById("anotherButton").hidden=true;document.getElementById("spinButton").hidden=false;wheel.style.transition="none";wheel.style.transform="rotate(0deg)";const needle=document.querySelector(".compass-needle");needle.style.transition="none";needle.style.transform="translate(-50%,-50%) rotate(0deg)";void needle.offsetWidth;needle.style.transition="transform 5s cubic-bezier(.12,.72,.18,1)";rotation=0;const colors=["#c7ced2","#aeb9bf","#d8dddf","#b9c3c7","#d0d6d8","#a6b3b9","#dce0e1","#b4c0c4","#cbd2d4","#aebbc0"];const slice=360/careers.length;wheel.style.background="conic-gradient("+careers.map((c,i)=>colors[i%colors.length]+" "+(i*slice)+"deg "+((i+1)*slice)+"deg").join(",")+")";labels.innerHTML=careers.map((c,i)=>{const angle=(i*slice+slice/2-90)*Math.PI/180,r=36;const x=50+Math.cos(angle)*r,y=50+Math.sin(angle)*r;return '<div class="wheel-label" style="left:'+x+'%;top:'+y+'%">'+c.short+'</div>'}).join("")}
-function showCareer(index){if(!ranked.length)return;currentCareer=(index+ranked.length)%ranked.length;const c=ranked[currentCareer],match=c.matchPercent||0,tiedCareers=ranked.filter(item=>Math.abs(item.score-c.score)<1e-9),tieNote=tiedCareers.length>1?'<div class="joint-match-note" role="status"><strong>Joint match</strong><span>Your answers connect equally with '+tiedCareers.filter(item=>item.id!==c.id).map(item=>item.name).join(', ')+'. Explore each path before deciding.</span></div>':'';const layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails"),wheel=document.getElementById("careerWheel");layout.classList.add("revealed");details.style.display="flex";const slice=360/careers.length,selectedSlot=careers.findIndex(item=>item.id===c.id),colors=["#c7ced2","#aeb9bf","#d8dddf","#b9c3c7","#d0d6d8","#a6b3b9","#dce0e1","#b4c0c4","#cbd2d4","#aebbc0"];wheel.style.background="conic-gradient("+careers.map((item,i)=>{const color=i===selectedSlot?"#36a875":colors[i%colors.length];return color+" "+(i*slice)+"deg "+((i+1)*slice)+"deg"}).join(",")+")";details.innerHTML='<div class="career-details-scroll"><div class="career-heading"><div class="career-title-row"><div class="career-title-copy"><div class="panel-kicker">Career path '+String(currentCareer+1).padStart(2,"0")+'</div><h2>'+c.name+'</h2><div class="match-meter" role="img" aria-label="Career compatibility: '+match+' percent"><div class="match-meter-top"><span class="match-meter-label">RELATIVE COMPATIBILITY</span><strong class="match-meter-value">'+match+'%</strong></div><div class="match-track"><div class="match-track-fill" style="width:'+match+'%"></div></div><div class="match-meter-note">100% represents your strongest match among the 10 career paths, not a probability of success.</div></div>'+tieNote+'</div><div class="career-image-placeholder"><img src="assets/professions/'+c.id+'.webp" alt="'+c.name+' professional portrait" loading="eager" decoding="sync" fetchpriority="high"></div></div></div><p class="career-desc">'+c.desc+'</p><div class="detail-section"><h4>Future scope</h4><p>'+c.scope+'</p></div><div class="detail-section"><h4>Indian education pathway</h4><div class="pathway">'+pathway(c)+'</div></div><div class="detail-section"><h4>Why it appeared for you</h4><p>'+explain(c)+'</p></div>'+(match<60?'<div class="detail-section low-match-explanation"><h4>Why is my match score below 60%?</h4><p>'+lowMatchExplanation(c)+'</p></div>':'')+'</div>';}
+function showCareer(index){if(!ranked.length)return;currentCareer=(index+ranked.length)%ranked.length;const c=ranked[currentCareer],match=c.matchPercent||0,tiedCareers=ranked.filter(item=>Math.abs(item.score-c.score)<1e-9),tieNote=tiedCareers.length>1?'<div class="joint-match-note" role="status"><strong>Joint match</strong><span>Your answers connect equally with '+tiedCareers.filter(item=>item.id!==c.id).map(item=>item.name).join(', ')+'. Explore each path before deciding.</span></div>':'';const layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails"),wheel=document.getElementById("careerWheel");layout.classList.add("revealed");details.style.display="flex";const slice=360/careers.length,selectedSlot=careers.findIndex(item=>item.id===c.id),colors=["#c7ced2","#aeb9bf","#d8dddf","#b9c3c7","#d0d6d8","#a6b3b9","#dce0e1","#b4c0c4","#cbd2d4","#aebbc0"];wheel.style.background="conic-gradient("+careers.map((item,i)=>{const color=i===selectedSlot?"#36a875":colors[i%colors.length];return color+" "+(i*slice)+"deg "+((i+1)*slice)+"deg"}).join(",")+")";details.innerHTML='<div class="career-details-scroll"><div class="career-heading"><div class="career-title-row"><div class="career-title-copy"><div class="panel-kicker">Career path '+String(currentCareer+1).padStart(2,"0")+'</div><h2>'+c.name+'</h2><div class="match-meter" role="img" aria-label="Career compatibility: '+match+' percent"><div class="match-meter-top"><span class="match-meter-label">RELATIVE COMPATIBILITY</span><strong class="match-meter-value">'+match+'%</strong></div><div class="match-track"><div class="match-track-fill" style="width:'+match+'%"></div></div><div class="match-meter-note">100% represents your strongest match among the 10 career paths, not a probability of success.</div></div>'+tieNote+'</div><div class="career-image-placeholder"><img src="assets/professions/'+c.id+'.webp" alt="'+c.name+' professional portrait" loading="eager" decoding="sync" fetchpriority="high"></div></div></div><p class="career-desc">'+c.desc+'</p><div class="detail-section"><h4>Future scope</h4><p>'+c.scope+'</p></div><div class="detail-section"><h4>Indian education pathway</h4><div class="pathway">'+pathway(c)+'</div></div><div class="detail-section"><h4>Why it appeared for you</h4><p>'+explain(c)+'</p></div>'+(match<60?'<div class="detail-section low-match-explanation"><h4>Why is my match score below 60%?</h4><p>'+lowMatchExplanation(c)+'</p></div>':'')+'</div>';window.dispatchEvent(new CustomEvent("a2c2:career-selected",{detail:{id:c.id,matchPercent:match,name:c.name}}));}
 function pathway(c){
  const grade=student.grade;
  const after10={
@@ -1978,6 +1978,191 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     if(reduce){renderer.render(scene,camera)}else{raf=requestAnimationFrame(render)}
   }catch(error){console.warn("Orbital compass visual unavailable; keeping the interface usable.",error);canvas.style.display="none"}
 })();
+</script>
+
+
+<script type="module">
+const PROJECTION_URL = "https://nzlfwbpjjcnsvfdxhaou.supabase.co";
+const PROJECTION_KEY = "sb_publishable_y4E8fqEACLzaceyQAoVszA_dactGtDL";
+const PROJECTION_FN = PROJECTION_URL + "/functions/v1/a2c2-projection";
+const CAREER_IMAGES = {engineering:"engineering",technology:"technology",healthcare:"healthcare",business:"business",design:"design",teaching:"teaching",research:"research",government:"government",psychology:"psychology",innovation:"innovation"};
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const style = document.createElement("style");
+style.textContent = [
+"#projection-share{margin:18px 0 8px;padding:16px;border:1px solid #9cc9c3;border-radius:15px;background:#eff8f6;color:#183d3a}",
+"#projection-share button{border:0;border-radius:10px;padding:11px 15px;background:#176b60;color:white;font-weight:800;cursor:pointer}",
+"#projection-share button:disabled{opacity:.55;cursor:wait}",
+"#projection-share .projection-link{display:block;overflow-wrap:anywhere;margin-top:10px;font-size:12px;color:#176b60}",
+"#projection-share .projection-help{font-size:12px;color:#54706c;margin:7px 0}",
+"#projection-share .projection-reset{background:#e4eeec;color:#244c47;margin-left:8px}",
+"body.projection-mode{background:#000!important;color:#fff!important;overflow:hidden}",
+"body.projection-mode .app{display:none!important}",
+"#projection-root{position:fixed;inset:0;background:#000;display:grid;place-items:center;overflow:hidden}",
+"#projection-root .projection-stage{position:relative;width:100vw;height:100vh;display:grid;place-items:end center;isolation:isolate}",
+"#projection-root .projection-person{display:block;max-width:min(76vw,900px);max-height:94vh;width:auto;height:auto;object-fit:contain;object-position:center bottom;opacity:0;transform:translateY(18px) scale(.985);filter:drop-shadow(0 0 14px #52dff0aa) drop-shadow(0 0 38px #16b9d455);mix-blend-mode:screen;transition:opacity 850ms ease,transform 850ms ease,filter 850ms ease}",
+"#projection-root .projection-person.visible{opacity:1;transform:translateY(0) scale(1);animation:"+(reduceMotion?"none":"projectionBreath 5s ease-in-out infinite")+"}",
+"#projection-root .projection-person.leaving{opacity:0;transform:translateY(8px) scale(.99);filter:blur(5px)}",
+"#projection-root .projection-glow{position:absolute;bottom:3vh;width:min(52vw,540px);height:8vh;border-radius:50%;background:radial-gradient(ellipse,#36d8e455 0%,#16a5c522 42%,transparent 72%);filter:blur(18px);pointer-events:none;z-index:-1}",
+"#projection-root .projection-status{position:absolute;left:18px;bottom:14px;font:11px/1.4 system-ui,sans-serif;letter-spacing:.12em;color:#9acbd044;text-transform:uppercase;transition:opacity .5s}",
+"#projection-root .projection-status.hidden{opacity:0}",
+"@keyframes projectionBreath{0%,100%{filter:drop-shadow(0 0 12px #52dff088) drop-shadow(0 0 30px #16b9d444)}50%{filter:drop-shadow(0 0 20px #52dff0cc) drop-shadow(0 0 46px #16b9d477)}}",
+"@media(prefers-reduced-motion:reduce){#projection-root .projection-person{transition:none;animation:none!important}}",
+"@media(max-width:700px){#projection-root .projection-person{max-width:96vw;max-height:92vh}}"
+].join("\n");
+document.head.appendChild(style);
+
+async function callProjection(actionData) {
+  const response = await fetch(PROJECTION_FN, {
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":PROJECTION_KEY},
+    body:JSON.stringify(actionData)
+  });
+  const payload = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(payload.error || "Projection service request failed ("+response.status+")");
+  return payload;
+}
+
+const isProjectionRoute = /^\/projection\/?$/.test(location.pathname);
+if (isProjectionRoute) {
+  document.body.classList.add("projection-mode");
+  document.body.insertAdjacentHTML("beforeend", '<main id="projection-root" aria-label="A2C2 profession projection"><div class="projection-stage"><div class="projection-glow"></div><img class="projection-person" alt="Projected professional" /><div class="projection-status">A2C2 · Projection ready</div></div></main>');
+  const root = document.getElementById("projection-root");
+  const person = root.querySelector(".projection-person");
+  const status = root.querySelector(".projection-status");
+  const params = new URLSearchParams(location.search);
+  const roomId = params.get("room");
+  const displayToken = params.get("token");
+  let hideStatusTimer;
+  function showStatus(message, persistent=false) {
+    status.textContent = message;
+    status.classList.remove("hidden");
+    clearTimeout(hideStatusTimer);
+    if (!persistent) hideStatusTimer = setTimeout(()=>status.classList.add("hidden"),3500);
+  }
+  function clearPerson() {
+    person.classList.remove("visible");
+    person.classList.add("leaving");
+    setTimeout(()=>{person.removeAttribute("src");person.classList.remove("leaving");},reduceMotion?0:900);
+  }
+  function showCareer(careerId) {
+    const asset = CAREER_IMAGES[careerId];
+    if (!asset) { showStatus("Unknown profession received",true); return; }
+    const nextSrc = new URL("assets/professions/"+asset+".webp",location.origin).href;
+    if (person.src === nextSrc && person.classList.contains("visible")) return;
+    person.classList.remove("visible");
+    person.classList.add("leaving");
+    const swap = () => {
+      person.onload = () => {
+        person.classList.remove("leaving");
+        requestAnimationFrame(()=>person.classList.add("visible"));
+        showStatus("A2C2 · Projection active");
+      };
+      person.onerror = () => showStatus("Profession image could not be loaded",true);
+      person.src = nextSrc;
+    };
+    if (person.hasAttribute("src") && !reduceMotion) setTimeout(swap,650);
+    else swap();
+  }
+  if (!roomId || !/^[0-9a-f-]{36}$/i.test(roomId) || !displayToken || !/^[a-f0-9]{64}$/i.test(displayToken)) {
+    showStatus("Open the private projection link from the A2C2 result card",true);
+  } else {
+    try {
+      const initial = await callProjection({action:"read",roomId,displayToken});
+      if (initial.careerId) showCareer(initial.careerId);
+      const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.49.1");
+      const supabaseClient = createClient(PROJECTION_URL,PROJECTION_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+      const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(displayToken));
+      const topicHash = Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+      supabaseClient.channel("a2c2-projection:"+topicHash,{config:{private:true}})
+        .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerId))
+        .on("broadcast",{event:"projection_clear"},()=>{clearPerson();showStatus("Projection cleared");})
+        .subscribe((state)=>{
+          if(state==="SUBSCRIBED") showStatus("A2C2 · Projection connected");
+          else if(state==="CHANNEL_ERROR" || state==="TIMED_OUT") showStatus("Reconnecting to A2C2…",true);
+        });
+    } catch(error) {
+      showStatus(error.message || "Could not connect to the projection session",true);
+    }
+  }
+} else {
+  let presenterSession = null;
+  try {
+    const saved = sessionStorage.getItem("a2c2ProjectionPresenter");
+    if (saved) presenterSession = JSON.parse(saved);
+  } catch {}
+  function mountProjectionControls() {
+    const details = document.getElementById("careerDetails");
+    if (!details || !details.querySelector(".career-details-scroll")) return;
+    let panel = document.getElementById("projection-share");
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "projection-share";
+      panel.setAttribute("aria-live","polite");
+      panel.innerHTML = '<strong>Scrim projection</strong><p class="projection-help">Connect Laptop 2 once. Future career results will update its projected person automatically.</p><button type="button" id="projection-start">Start projection session</button><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message"></p>';
+      details.querySelector(".career-details-scroll").appendChild(panel);
+      panel.querySelector("#projection-start").addEventListener("click",startProjection);
+      panel.querySelector("#projection-reset").addEventListener("click",resetProjection);
+    }
+    if (presenterSession) {
+      panel.querySelector("#projection-start").textContent = "Projection session active";
+      panel.querySelector("#projection-start").disabled = true;
+      panel.querySelector("#projection-reset").hidden = false;
+      const link = panel.querySelector("#projection-display-link");
+      link.href = location.origin+"/projection?room="+encodeURIComponent(presenterSession.roomId)+"&token="+encodeURIComponent(presenterSession.displayToken);
+      link.hidden = false;
+      link.textContent = "Open Laptop 2 projection screen · Copy link";
+      link.onclick = (event)=>{event.preventDefault();navigator.clipboard?.writeText(link.href).then(()=>panel.querySelector("#projection-message").textContent="Projection link copied. Open it on Laptop 2.");};
+    }
+  }
+  async function publishCareer(detail) {
+    if (!presenterSession) return;
+    try {
+      await callProjection({action:"publish",roomId:presenterSession.roomId,presenterToken:presenterSession.presenterToken,careerId:detail.id,matchPercent:detail.matchPercent});
+      const message = document.querySelector("#projection-message");
+      if (message) message.textContent = "Laptop 2 updated: "+detail.name+".";
+    } catch(error) {
+      const message = document.querySelector("#projection-message");
+      if (message) message.textContent = error.message;
+    }
+  }
+  async function startProjection() {
+    const button = document.querySelector("#projection-start");
+    const message = document.querySelector("#projection-message");
+    const currentCareer = window.__a2c2CurrentCareer;
+    button.disabled = true;
+    button.textContent = "Connecting…";
+    try {
+      presenterSession = await callProjection({action:"create"});
+      sessionStorage.setItem("a2c2ProjectionPresenter",JSON.stringify(presenterSession));
+      mountProjectionControls();
+      if (currentCareer) await publishCareer(currentCareer);
+      message.textContent = "Session created. Open the private display link on Laptop 2.";
+    } catch(error) {
+      presenterSession = null;
+      button.disabled = false;
+      button.textContent = "Start projection session";
+      message.textContent = error.message || "Could not start projection.";
+    }
+  }
+  async function resetProjection() {
+    if (!presenterSession) return;
+    const message = document.querySelector("#projection-message");
+    try {
+      await callProjection({action:"clear",roomId:presenterSession.roomId,presenterToken:presenterSession.presenterToken});
+      message.textContent = "Laptop 2 projection cleared.";
+    } catch(error) { message.textContent = error.message; }
+  }
+  window.addEventListener("a2c2:career-selected",(event)=>{
+    window.__a2c2CurrentCareer = event.detail;
+    mountProjectionControls();
+    if (presenterSession) publishCareer(event.detail);
+  });
+  const existingDetails = document.getElementById("careerDetails");
+  if (existingDetails) {
+    const observer = new MutationObserver(()=>mountProjectionControls());
+    observer.observe(existingDetails,{childList:true,subtree:true});
+  }
+}
 </script>
 
 </body></html>
