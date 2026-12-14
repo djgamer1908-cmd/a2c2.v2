@@ -1442,20 +1442,23 @@ body:has(.app #screen1.active){
   .landing-cta-copy,.landing-cta .btn{grid-column:1!important;grid-row:auto!important}
   .landing-cta .btn{justify-self:start!important;width:min(100%,360px)!important}
 }
-/* Match the V0 checklist layout: three equal cards across on desktop,
-   with the fourth card flowing onto the next row; stack on smaller screens. */
-#screen3 .question-wrap{max-width:930px!important}
+/* Keep all four checklist cards aligned in one horizontal row on desktop. */
+#screen3 .question-wrap{max-width:1440px!important;width:100%!important}
 #screen3 .question-grid{
   display:grid!important;
-  grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  gap:15px!important;
-  align-items:stretch;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:16px!important;
+  align-items:stretch!important;
 }
 #screen3 .question-card,
 #screen3 .question-card:nth-child(n){
   grid-column:auto!important;
+  min-width:0!important;
 }
-@media(max-width:800px){
+@media(max-width:900px){
+  #screen3 .question-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:560px){
   #screen3 .question-grid{grid-template-columns:minmax(0,1fr)!important}
 }
 </style>
