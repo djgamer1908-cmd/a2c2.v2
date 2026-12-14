@@ -2067,18 +2067,25 @@ if (isProjectionRoute) {
     showStatus("Open the private projection link from the A2C2 result card",true);
   } else {
     try {
-      const initial = await callProjection({action:"read",roomId,displayToken});
-      if (initial.careerId) showCareer(initial.careerId);
       const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.49.1");
       const supabaseClient = createClient(PROJECTION_URL,PROJECTION_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
       const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(displayToken));
       const topicHash = Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+      let initialStateLoaded = false;
       supabaseClient.channel("a2c2-projection:"+topicHash,{config:{private:true}})
         .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerId))
         .on("broadcast",{event:"projection_clear"},()=>{clearPerson();showStatus("Projection cleared");})
-        .subscribe((state)=>{
-          if(state==="SUBSCRIBED") showStatus("A2C2 · Projection connected");
-          else if(state==="CHANNEL_ERROR" || state==="TIMED_OUT") showStatus("Reconnecting to A2C2…",true);
+        .subscribe(async (state)=>{
+          if(state==="SUBSCRIBED") {
+            showStatus("A2C2 · Projection connected");
+            if(!initialStateLoaded) {
+              initialStateLoaded = true;
+              try {
+                const initial = await callProjection({action:"read",roomId,displayToken});
+                if (initial.careerId) showCareer(initial.careerId);
+              } catch(error) { showStatus(error.message || "Could not load the current result",true); }
+            }
+          } else if(state==="CHANNEL_ERROR" || state==="TIMED_OUT") showStatus("Reconnecting to A2C2…",true);
         });
     } catch(error) {
       showStatus(error.message || "Could not connect to the projection session",true);
