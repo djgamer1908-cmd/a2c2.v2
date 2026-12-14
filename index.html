@@ -2039,12 +2039,19 @@ if (isProjectionRoute) {
     clearTimeout(hideStatusTimer);
     if (!persistent) hideStatusTimer = setTimeout(()=>status.classList.add("hidden"),3500);
   }
+  let imageTransitionId = 0;
   function clearPerson() {
+    const transitionId = ++imageTransitionId;
     person.classList.remove("visible");
     person.classList.add("leaving");
-    setTimeout(()=>{person.removeAttribute("src");person.classList.remove("leaving");},reduceMotion?0:900);
+    setTimeout(()=>{
+      if (transitionId !== imageTransitionId) return;
+      person.removeAttribute("src");
+      person.classList.remove("leaving");
+    },reduceMotion?0:900);
   }
   function showCareer(careerId) {
+    const transitionId = ++imageTransitionId;
     const asset = CAREER_IMAGES[careerId];
     if (!asset) { showStatus("Unknown profession received",true); return; }
     const nextSrc = new URL("assets/professions/"+asset+".webp",location.origin).href;
@@ -2052,12 +2059,14 @@ if (isProjectionRoute) {
     person.classList.remove("visible");
     person.classList.add("leaving");
     const swap = () => {
+      if (transitionId !== imageTransitionId) return;
       person.onload = () => {
+        if (transitionId !== imageTransitionId) return;
         person.classList.remove("leaving");
-        requestAnimationFrame(()=>person.classList.add("visible"));
+        requestAnimationFrame(()=>{if (transitionId === imageTransitionId) person.classList.add("visible");});
         showStatus("A2C2 · Projection active");
       };
-      person.onerror = () => showStatus("Profession image could not be loaded",true);
+      person.onerror = () => {if (transitionId === imageTransitionId) showStatus("Profession image could not be loaded",true);};
       person.src = nextSrc;
     };
     if (person.hasAttribute("src") && !reduceMotion) setTimeout(swap,650);
