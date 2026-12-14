@@ -48,6 +48,79 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const action = body?.action;
 
+    const globalRoomId = "a2c2a2c2-0000-4000-8000-000000000001";
+    const globalTopic = "a2c2-projection:public-global";
+
+    if (action === "setup_global") {
+      const presenterToken = randomHex(32);
+      const now = new Date();
+      const { error } = await admin.from("projection_sessions").upsert({
+        id: globalRoomId,
+        presenter_token_hash: await sha256(presenterToken),
+        display_token_hash: await sha256("a2c2-public-global-display-channel"),
+        career_id: null,
+        match_percent: null,
+        updated_at: now.toISOString(),
+        expires_at: new Date(now.getTime() + 3650 * 24 * 60 * 60 * 1000).toISOString(),
+      }, { onConflict: "id" });
+      if (error) throw error;
+      return json({ ok: true, presenterToken, publicUrl: "/projection" });
+    }
+
+    if (action === "read_global") {
+      const { data: session, error } = await admin.from("projection_sessions")
+        .select("career_id,match_percent,expires_at")
+        .eq("id", globalRoomId).maybeSingle();
+      if (error) throw error;
+      if (!session || new Date(session.expires_at).getTime() < Date.now()) {
+        return json({ careerId: null, matchPercent: null });
+      }
+      return json({ careerId: session.career_id, matchPercent: session.match_percent });
+    }
+
+    if (action === "publish_global" || action === "clear_global") {
+      const { presenterToken } = body;
+      if (typeof presenterToken !== "string" || !/^[a-f0-9]{64}$/i.test(presenterToken)) {
+        return json({ error: "Invalid presenter session" }, 400);
+      }
+      const { data: session, error: lookupError } = await admin.from("projection_sessions")
+        .select("presenter_token_hash,expires_at")
+        .eq("id", globalRoomId).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!session || new Date(session.expires_at).getTime() < Date.now() ||
+          !safeEqual(session.presenter_token_hash, await sha256(presenterToken))) {
+        return json({ error: "Invalid or expired presenter session. Enable projection again." }, 403);
+      }
+      const isClear = action === "clear_global";
+      const careerId = body.careerId;
+      const matchPercent = body.matchPercent;
+      if (!isClear && (!allowedCareers.has(careerId) || !Number.isInteger(matchPercent) ||
+          matchPercent < 0 || matchPercent > 100)) {
+        return json({ error: "Invalid projection event" }, 400);
+      }
+      const { error: updateError } = await admin.from("projection_sessions")
+        .update({
+          career_id: isClear ? null : careerId,
+          match_percent: isClear ? null : matchPercent,
+          updated_at: new Date().toISOString(),
+        }).eq("id", globalRoomId);
+      if (updateError) throw updateError;
+
+      const channel = admin.channel(globalTopic, { config: { private: false } });
+      const subscribed = await new Promise<string>((resolve) => channel.subscribe((status) => resolve(status)));
+      if (subscribed !== "SUBSCRIBED") {
+        await admin.removeChannel(channel);
+        return json({ error: "Public projection channel could not be reached", persisted: true }, 503);
+      }
+      await channel.send({
+        type: "broadcast",
+        event: isClear ? "projection_clear" : "career_result",
+        payload: isClear ? {} : { careerId, matchPercent, updatedAt: new Date().toISOString() },
+      });
+      await admin.removeChannel(channel);
+      return json({ ok: true });
+    }
+
     if (action === "create") {
       const roomId = crypto.randomUUID();
       const presenterToken = randomHex(32);
