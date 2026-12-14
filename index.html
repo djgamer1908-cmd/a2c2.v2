@@ -1838,7 +1838,7 @@ function lowMatchExplanation(c){
  return reasons.join(" ")+" A score below 60% is not a measure of your ability or future success; it only shows how closely your current answers align with this career profile.";
 }
 function spinToCareer(index,firstSpin=false){if(spinning||index<0||index>=ranked.length)return;spinning=true;const firstBtn=document.getElementById("spinButton"),anotherBtn=document.getElementById("anotherButton"),bestBtn=document.getElementById("bestMatchButton");firstBtn.disabled=true;anotherBtn.disabled=true;bestBtn.disabled=true;const selectedCareer=ranked[index],wheelSlot=careers.findIndex(c=>c.id===selectedCareer.id),slice=360/careers.length,targetAngle=wheelSlot*slice+slice/2,currentAngle=((rotation%360)+360)%360,delta=360*3+((targetAngle-currentAngle+360)%360);rotation+=delta;const needle=document.querySelector(".compass-needle");needle.style.transform="translate(-50%,-50%) rotate("+rotation+"deg)";document.getElementById("spinNote").textContent=firstSpin?"The compass is finding your strongest answer-based match…":"The compass is exploring another profession connected to your answers…";setTimeout(()=>{showCareer(index);if(!shownCareerIndices.includes(index))shownCareerIndices.push(index);firstBtn.hidden=true;anotherBtn.hidden=false;const remaining=ranked.map((c,i)=>i).filter(i=>ranked[i].score>0&&!shownCareerIndices.includes(i));anotherBtn.disabled=remaining.length===0;anotherBtn.textContent=remaining.length?"Explore another match":"No more matching careers";if(!firstSpin){bestBtn.hidden=false;bestBtn.classList.remove("slide-up");void bestBtn.offsetWidth;bestBtn.classList.add("slide-up")}bestBtn.disabled=false;spinning=false;firstBtn.disabled=false;anotherBtn.disabled=remaining.length===0},5150)}function spinWheel(){if(shownCareerIndices.length||!ranked.length)return;const bestScore=Math.max(...ranked.map(c=>c.score));const bestMatches=ranked.map((c,i)=>({career:c,i})).filter(x=>x.career.score===bestScore);const chosen=bestMatches[Math.floor(Math.random()*bestMatches.length)];spinToCareer(chosen.i,true)}function spinAnotherCareer(){if(spinning)return;const remaining=ranked.map((c,i)=>i).filter(i=>ranked[i].score>0&&!shownCareerIndices.includes(i)).sort((a,b)=>ranked[b].score-ranked[a].score);if(!remaining.length)return;const highest=ranked[remaining[0]].score;const tied=remaining.filter(i=>ranked[i].score===highest);const chosen=tied[Math.floor(Math.random()*tied.length)];spinToCareer(chosen,false)}function showBestMatch(){if(spinning||!ranked.length)return;const bestScore=Math.max(...ranked.map(c=>c.score));const bestMatches=ranked.map((c,i)=>({career:c,i})).filter(x=>x.career.score===bestScore);const chosen=bestMatches[Math.floor(Math.random()*bestMatches.length)];spinToCareer(chosen.i,false)}
-function restart(){if(location.hash)history.replaceState(null,"",location.pathname+location.search);student={name:"",grade:"",interest:[],strength:[],subject:[],workstyle:[]};document.getElementById("studentName").value="";document.querySelectorAll('input[name="studentClass"]').forEach(x=>x.checked=false);document.querySelectorAll('input[type="checkbox"]').forEach(x=>{x.checked=false;x.disabled=false});Object.keys(SELECTION_LIMITS).forEach(updateChecklistProgress);document.getElementById("questionError").textContent="";goTo(1)}
+function restart(){window.dispatchEvent(new CustomEvent("a2c2:projection-clear"));if(location.hash)history.replaceState(null,"",location.pathname+location.search);student={name:"",grade:"",interest:[],strength:[],subject:[],workstyle:[]};document.getElementById("studentName").value="";document.querySelectorAll('input[name="studentClass"]').forEach(x=>x.checked=false);document.querySelectorAll('input[type="checkbox"]').forEach(x=>{x.checked=false;x.disabled=false});Object.keys(SELECTION_LIMITS).forEach(updateChecklistProgress);document.getElementById("questionError").textContent="";goTo(1)}
 makeChecks();
 </script>
 <script>
@@ -2094,7 +2094,7 @@ if (isProjectionRoute) {
 } else {
   let presenterSession = null;
   try {
-    const saved = sessionStorage.getItem("a2c2ProjectionPresenter");
+    const saved = localStorage.getItem("a2c2ProjectionPresenter");
     if (saved) presenterSession = JSON.parse(saved);
   } catch {}
   function mountProjectionControls() {
@@ -2105,7 +2105,7 @@ if (isProjectionRoute) {
       panel = document.createElement("section");
       panel.id = "projection-share";
       panel.setAttribute("aria-live","polite");
-      panel.innerHTML = '<strong>Scrim projection</strong><p class="projection-help">Connect Laptop 2 once. Future career results will update its projected person automatically.</p><button type="button" id="projection-start">Start projection session</button><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message"></p>';
+      panel.innerHTML = '<strong>Scrim projection</strong><p class="projection-help">Open the projection link on Laptop 2 once. It stays the same for future students and updates automatically.</p><button type="button" id="projection-start">Set up projection link</button><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message"></p>';
       details.querySelector(".career-details-scroll").appendChild(panel);
       panel.querySelector("#projection-start").addEventListener("click",startProjection);
       panel.querySelector("#projection-reset").addEventListener("click",resetProjection);
@@ -2117,7 +2117,7 @@ if (isProjectionRoute) {
       const link = panel.querySelector("#projection-display-link");
       link.href = location.origin+"/projection?room="+encodeURIComponent(presenterSession.roomId)+"&token="+encodeURIComponent(presenterSession.displayToken);
       link.hidden = false;
-      link.textContent = "Open Laptop 2 projection screen · Copy link";
+      link.textContent = "Open projection on Laptop 2 · Copy this once";
       link.onclick = (event)=>{event.preventDefault();navigator.clipboard?.writeText(link.href).then(()=>panel.querySelector("#projection-message").textContent="Projection link copied. Open it on Laptop 2.");};
     }
   }
@@ -2140,10 +2140,10 @@ if (isProjectionRoute) {
     button.textContent = "Connecting…";
     try {
       presenterSession = await callProjection({action:"create"});
-      sessionStorage.setItem("a2c2ProjectionPresenter",JSON.stringify(presenterSession));
+      localStorage.setItem("a2c2ProjectionPresenter",JSON.stringify(presenterSession));
       mountProjectionControls();
       if (currentCareer) await publishCareer(currentCareer);
-      message.textContent = "Session created. Open the private display link on Laptop 2.";
+      message.textContent = "Projection is ready. Open this same link on Laptop 2 once; keep that tab open for the day.";
     } catch(error) {
       presenterSession = null;
       button.disabled = false;
@@ -2159,6 +2159,7 @@ if (isProjectionRoute) {
       message.textContent = "Laptop 2 projection cleared.";
     } catch(error) { message.textContent = error.message; }
   }
+  window.addEventListener("a2c2:projection-clear",()=>{window.__a2c2CurrentCareer=null;if(presenterSession)resetProjection();});
   window.addEventListener("a2c2:career-selected",(event)=>{
     window.__a2c2CurrentCareer = event.detail;
     mountProjectionControls();
