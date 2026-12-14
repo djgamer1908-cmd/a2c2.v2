@@ -2030,8 +2030,8 @@ if (isProjectionRoute) {
   const person = root.querySelector(".projection-person");
   const status = root.querySelector(".projection-status");
   const params = new URLSearchParams(location.search);
-  const roomId = params.get("room");
-  const displayToken = params.get("token");
+  const roomId = null;
+  const displayToken = null;
   let hideStatusTimer;
   function showStatus(message, persistent=false) {
     status.textContent = message;
@@ -2063,35 +2063,29 @@ if (isProjectionRoute) {
     if (person.hasAttribute("src") && !reduceMotion) setTimeout(swap,650);
     else swap();
   }
-  if (!roomId || !/^[0-9a-f-]{36}$/i.test(roomId) || !displayToken || !/^[a-f0-9]{64}$/i.test(displayToken)) {
-    showStatus("Open the private projection link from the A2C2 result card",true);
-  } else {
-    try {
-      const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.49.1");
-      const supabaseClient = createClient(PROJECTION_URL,PROJECTION_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-      const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(displayToken));
-      const topicHash = Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
-      supabaseClient.channel("a2c2-projection:"+topicHash,{config:{private:true}})
-        .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerId))
-        .on("broadcast",{event:"projection_clear"},()=>{clearPerson();showStatus("Projection cleared");})
-        .subscribe(async (state)=>{
-          if(state==="SUBSCRIBED") {
-            showStatus("A2C2 · Projection connected");
-            try {
-              const latest = await callProjection({action:"read",roomId,displayToken});
-              if (latest.careerId) showCareer(latest.careerId);
-              else clearPerson();
-            } catch(error) { showStatus(error.message || "Could not load the current result",true); }
-          } else if(state==="CHANNEL_ERROR" || state==="TIMED_OUT") showStatus("Reconnecting to A2C2…",true);
-        });
-    } catch(error) {
-      showStatus(error.message || "Could not connect to the projection session",true);
-    }
+  try {
+    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.49.1");
+    const supabaseClient = createClient(PROJECTION_URL,PROJECTION_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    supabaseClient.channel("a2c2-projection:public-global",{config:{private:false}})
+      .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerId))
+      .on("broadcast",{event:"projection_clear"},()=>{clearPerson();showStatus("Projection cleared");})
+      .subscribe(async (state)=>{
+        if(state==="SUBSCRIBED") {
+          showStatus("A2C2 · Public projection connected");
+          try {
+            const latest = await callProjection({action:"read_global"});
+            if (latest.careerId) showCareer(latest.careerId);
+            else clearPerson();
+          } catch(error) { showStatus(error.message || "Could not load the current result",true); }
+        } else if(state==="CHANNEL_ERROR" || state==="TIMED_OUT") showStatus("Reconnecting to A2C2…",true);
+      });
+  } catch(error) {
+    showStatus(error.message || "Could not connect to the projection session",true);
   }
 } else {
   let presenterSession = null;
   try {
-    const saved = localStorage.getItem("a2c2ProjectionPresenter");
+    const saved = localStorage.getItem("a2c2ProjectionGlobalPresenter");
     if (saved) presenterSession = JSON.parse(saved);
   } catch {}
   function mountProjectionControls() {
@@ -2102,7 +2096,7 @@ if (isProjectionRoute) {
       panel = document.createElement("section");
       panel.id = "projection-share";
       panel.setAttribute("aria-live","polite");
-      panel.innerHTML = '<strong>Scrim projection</strong><p class="projection-help">Open the projection link on Laptop 2 once. It stays the same for future students and updates automatically.</p><button type="button" id="projection-start">Set up projection link</button><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message"></p>';
+      panel.innerHTML = '<strong>Scrim projection</strong><p class="projection-help">Permanent public screen: open the same URL on Laptop 2 once. Anyone with the URL can view the current profession.</p><button type="button" id="projection-start">Enable permanent projection</button><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message"></p>';
       details.querySelector(".career-details-scroll").appendChild(panel);
       panel.querySelector("#projection-start").addEventListener("click",startProjection);
       panel.querySelector("#projection-reset").addEventListener("click",resetProjection);
@@ -2112,16 +2106,16 @@ if (isProjectionRoute) {
       panel.querySelector("#projection-start").disabled = true;
       panel.querySelector("#projection-reset").hidden = false;
       const link = panel.querySelector("#projection-display-link");
-      link.href = location.origin+"/projection?room="+encodeURIComponent(presenterSession.roomId)+"&token="+encodeURIComponent(presenterSession.displayToken);
+      link.href = location.origin+"/projection";
       link.hidden = false;
-      link.textContent = "Open projection on Laptop 2 · Copy this once";
+      link.textContent = "Permanent Laptop 2 link: ${location.origin}/projection";
       link.onclick = (event)=>{event.preventDefault();navigator.clipboard?.writeText(link.href).then(()=>panel.querySelector("#projection-message").textContent="Projection link copied. Open it on Laptop 2.");};
     }
   }
   async function publishCareer(detail) {
     if (!presenterSession) return;
     try {
-      await callProjection({action:"publish",roomId:presenterSession.roomId,presenterToken:presenterSession.presenterToken,careerId:detail.id,matchPercent:detail.matchPercent});
+      await callProjection({action:"publish_global",presenterToken:presenterSession.presenterToken,careerId:detail.id,matchPercent:detail.matchPercent});
       const message = document.querySelector("#projection-message");
       if (message) message.textContent = "Laptop 2 updated: "+detail.name+".";
     } catch(error) {
@@ -2134,17 +2128,17 @@ if (isProjectionRoute) {
     const message = document.querySelector("#projection-message");
     const currentCareer = window.__a2c2CurrentCareer;
     button.disabled = true;
-    button.textContent = "Connecting…";
+    button.textContent = "Enabling…";
     try {
-      presenterSession = await callProjection({action:"create"});
-      localStorage.setItem("a2c2ProjectionPresenter",JSON.stringify(presenterSession));
+      presenterSession = await callProjection({action:"setup_global"});
+      localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
       mountProjectionControls();
       if (currentCareer) await publishCareer(currentCareer);
-      message.textContent = "Projection is ready. Open this same link on Laptop 2 once; keep that tab open for the day.";
+      message.textContent = "Permanent projection is ready. Open ${location.origin}/projection on Laptop 2 once; keep that tab open.";
     } catch(error) {
       presenterSession = null;
       button.disabled = false;
-      button.textContent = "Start projection session";
+      button.textContent = "Enable permanent projection";
       message.textContent = error.message || "Could not start projection.";
     }
   }
@@ -2152,7 +2146,7 @@ if (isProjectionRoute) {
     if (!presenterSession) return;
     const message = document.querySelector("#projection-message");
     try {
-      await callProjection({action:"clear",roomId:presenterSession.roomId,presenterToken:presenterSession.presenterToken});
+      await callProjection({action:"clear_global",presenterToken:presenterSession.presenterToken});
       message.textContent = "Laptop 2 projection cleared.";
     } catch(error) { message.textContent = error.message; }
   }
