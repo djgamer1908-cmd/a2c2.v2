@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/projection",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/projection/",
+      "destination": "/index.html"
+    }
+  ]
+}
