@@ -1999,7 +1999,7 @@ style.textContent = [
 "body.projection-mode .app{display:none!important}",
 "#projection-root{position:fixed;inset:0;background:#000;display:grid;place-items:center;overflow:hidden}",
 "#projection-root .projection-stage{position:relative;width:100vw;height:100vh;display:grid;place-items:end center;isolation:isolate}",
-"#projection-root .projection-person{display:block;max-width:min(76vw,900px);max-height:94vh;width:auto;height:auto;object-fit:contain;object-position:center bottom;opacity:0;transform:translateY(18px) scale(.985);filter:drop-shadow(0 0 14px #52dff0aa) drop-shadow(0 0 38px #16b9d455);mix-blend-mode:screen;transition:opacity 850ms ease,transform 850ms ease,filter 850ms ease}",
+"#projection-root .projection-person{display:block;max-width:min(76vw,900px);max-height:94vh;width:auto;height:auto;object-fit:contain;object-position:center bottom;opacity:0;transform:translateY(10px) scale(.995);filter:drop-shadow(0 0 14px #52dff0aa) drop-shadow(0 0 38px #16b9d455);mix-blend-mode:screen;transition:opacity 220ms ease,transform 220ms ease,filter 220ms ease}",
 "#projection-root .projection-person.visible{opacity:1;transform:translateY(0) scale(1);animation:"+(reduceMotion?"none":"projectionBreath 5s ease-in-out infinite")+"}",
 "#projection-root .projection-person.leaving{opacity:0;transform:translateY(8px) scale(.99);filter:blur(5px)}",
 "#projection-root .projection-glow{position:absolute;bottom:3vh;width:min(52vw,540px);height:8vh;border-radius:50%;background:radial-gradient(ellipse,#36d8e455 0%,#16a5c522 42%,transparent 72%);filter:blur(18px);pointer-events:none;z-index:-1}",
@@ -2039,7 +2039,24 @@ if (isProjectionRoute) {
     clearTimeout(hideStatusTimer);
     if (!persistent) hideStatusTimer = setTimeout(()=>status.classList.add("hidden"),3500);
   }
+  const preloadedImages = new Map();
   let imageTransitionId = 0;
+  let latestUpdateTime = 0;
+  let polling = false;
+  function preloadProfessionImages() {
+    Object.entries(CAREER_IMAGES).forEach(([careerId,asset]) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = new URL("assets/professions/"+asset+".webp",location.origin).href;
+      preloadedImages.set(careerId,image);
+    });
+  }
+  function acceptUpdate(updatedAt) {
+    const timestamp = Date.parse(updatedAt || "") || Date.now();
+    if (timestamp < latestUpdateTime) return false;
+    latestUpdateTime = timestamp;
+    return true;
+  }
   function clearPerson() {
     const transitionId = ++imageTransitionId;
     person.classList.remove("visible");
@@ -2048,51 +2065,68 @@ if (isProjectionRoute) {
       if (transitionId !== imageTransitionId) return;
       person.removeAttribute("src");
       person.classList.remove("leaving");
-    },reduceMotion?0:900);
+    },reduceMotion?0:260);
   }
-  function showCareer(careerId) {
+  function showCareer(careerId,updatedAt) {
+    if (!acceptUpdate(updatedAt)) return;
     const transitionId = ++imageTransitionId;
-    const asset = CAREER_IMAGES[careerId];
-    if (!asset) { showStatus("Unknown profession received",true); return; }
-    const nextSrc = new URL("assets/professions/"+asset+".webp",location.origin).href;
+    const cached = preloadedImages.get(careerId);
+    if (!cached) { showStatus("Unknown profession received",true); return; }
+    const nextSrc = cached.src;
     if (person.src === nextSrc && person.classList.contains("visible")) return;
-    person.classList.remove("visible");
-    person.classList.add("leaving");
-    const swap = () => {
+    person.classList.remove("visible","leaving");
+    const reveal = () => {
       if (transitionId !== imageTransitionId) return;
-      person.onload = () => {
-        if (transitionId !== imageTransitionId) return;
-        person.classList.remove("leaving");
-        requestAnimationFrame(()=>{if (transitionId === imageTransitionId) person.classList.add("visible");});
-        showStatus("A2C2 · Projection active");
-      };
-      person.onerror = () => {if (transitionId === imageTransitionId) showStatus("Profession image could not be loaded",true);};
-      person.src = nextSrc;
+      person.classList.remove("leaving");
+      requestAnimationFrame(()=>{if (transitionId === imageTransitionId) person.classList.add("visible");});
+      showStatus("A2C2 · Projection active");
     };
-    if (person.hasAttribute("src") && !reduceMotion) setTimeout(swap,650);
-    else swap();
+    person.onerror = () => {if (transitionId === imageTransitionId) showStatus("Profession image could not be loaded",true);};
+    if (cached.complete && cached.naturalWidth > 0) {
+      person.src = nextSrc;
+      reveal();
+    } else {
+      person.onload = reveal;
+      person.src = nextSrc;
+    }
   }
+  async function syncLatestProjection() {
+    if (polling || document.hidden) return;
+    polling = true;
+    try {
+      const latest = await callProjection({action:"read_global"});
+      const timestamp = Date.parse(latest.updatedAt || "") || 0;
+      if (timestamp > latestUpdateTime) {
+        if (latest.careerId) showCareer(latest.careerId,latest.updatedAt);
+        else if (acceptUpdate(latest.updatedAt)) { clearPerson(); showStatus("Projection cleared"); }
+      }
+    } catch(error) {
+      showStatus("Reconnecting to A2C2…",true);
+    } finally { polling = false; }
+  }
+  preloadProfessionImages();
   try {
     const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.49.1");
     const supabaseClient = createClient(PROJECTION_URL,PROJECTION_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
     supabaseClient.channel("a2c2-projection:public-global",{config:{private:false}})
-      .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerId))
-      .on("broadcast",{event:"projection_clear"},()=>{clearPerson();showStatus("Projection cleared");})
+      .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerId,payload.updatedAt))
+      .on("broadcast",{event:"projection_clear"},({payload})=>{
+        if (acceptUpdate(payload?.updatedAt)) { clearPerson(); showStatus("Projection cleared"); }
+      })
       .subscribe(async (state)=>{
         if(state==="SUBSCRIBED") {
           showStatus("A2C2 · Public projection connected");
-          try {
-            const latest = await callProjection({action:"read_global"});
-            if (latest.careerId) showCareer(latest.careerId);
-            else clearPerson();
-          } catch(error) { showStatus(error.message || "Could not load the current result",true); }
+          await syncLatestProjection();
         } else if(state==="CHANNEL_ERROR" || state==="TIMED_OUT") showStatus("Reconnecting to A2C2…",true);
       });
+    window.setInterval(syncLatestProjection,1200);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncLatestProjection();});
   } catch(error) {
     showStatus(error.message || "Could not connect to the projection session",true);
   }
 } else {
   let presenterSession = null;
+  let publishQueue = Promise.resolve();
   try {
     const saved = localStorage.getItem("a2c2ProjectionGlobalPresenter");
     if (saved) presenterSession = JSON.parse(saved);
@@ -2121,16 +2155,17 @@ if (isProjectionRoute) {
       link.onclick = (event)=>{if(navigator.clipboard?.writeText){event.preventDefault();navigator.clipboard.writeText(link.href).then(()=>panel.querySelector("#projection-message").textContent="Permanent link copied. Open it on Laptop 2.");}};
     }
   }
-  async function publishCareer(detail) {
+  function publishCareer(detail) {
     if (!presenterSession) return;
-    try {
+    publishQueue = publishQueue.then(async()=>{
       await callProjection({action:"publish_global",presenterToken:presenterSession.presenterToken,careerId:detail.id,matchPercent:detail.matchPercent});
       const message = document.querySelector("#projection-message");
       if (message) message.textContent = "Laptop 2 updated: "+detail.name+".";
-    } catch(error) {
+    }).catch(error=>{
       const message = document.querySelector("#projection-message");
       if (message) message.textContent = error.message;
-    }
+    });
+    return publishQueue;
   }
   async function startProjection() {
     const button = document.querySelector("#projection-start");
