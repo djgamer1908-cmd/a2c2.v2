@@ -1666,6 +1666,14 @@ body:has(.app #screen1.active){
 .app:has(#screen5.active) .pathway-recommendations li{margin:6px 0;color:#cbd3df;line-height:1.55}
 .app:has(#screen5.active) .pathway-note{margin:12px 0 0;font-size:12px;line-height:1.5;color:#9eabba}
 </style>
+<style>
+.app:has(#screen5.active) .pathway-recommendations{margin-top:12px;padding:12px 14px;border:1px solid #3b4658;border-radius:12px;background:#182231}
+.app:has(#screen5.active) .pathway-recommendations>strong{display:block;color:#e5c995;margin-bottom:9px;font-size:14px}
+.app:has(#screen5.active) .pathway-option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.app:has(#screen5.active) .pathway-option{display:block;padding:7px 9px;border:1px solid #344153;border-radius:8px;color:#cbd3df;font-size:12px;line-height:1.35;background:#202b3a}
+.app:has(#screen5.active) .pathway-note{margin:10px 0 0;font-size:11px;line-height:1.4;color:#9eabba}
+@media(max-width:520px){.app:has(#screen5.active) .pathway-option-grid{grid-template-columns:1fr 1fr;gap:6px}.app:has(#screen5.active) .pathway-option{font-size:11px;padding:7px}}
+</style>
 </head>
 <body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="ambient-motion" aria-hidden="true"><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i></div><div class="app">
 <div class="journey-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="journey-progress-fill" id="journeyProgressFill"></div></div><header class="topbar"><div class="brand"><div class="brand-mark">✳</div><div>AI - Assisted Career Compass</div></div><div class="step-label" id="stepLabel">Welcome · 01 / 05</div></header>
@@ -1968,36 +1976,36 @@ function showCareer(index){if(!ranked.length)return;currentCareer=(index+ranked.
 function pathway(c){
  const grade=student.grade;
  const after10={
- engineering:"Mathematics with Physics and Chemistry is commonly needed for engineering routes.",
- technology:"Mathematics is valuable; Computer Science or Informatics Practices can help where offered.",
- healthcare:"Biology, Chemistry and Physics are needed for many medical routes; check the specific course.",
- business:"Commerce is common, but other streams can also lead to business degrees.",
- design:"Any stream may lead to design; build a portfolio and check institute requirements.",
- teaching:"Choose subjects you may want to teach later; many routes accept different streams.",
- research:"Choose subjects aligned with the scientific or social-science area you want to investigate.",
+ engineering:"Choose a route with Mathematics, Physics and Chemistry.",
+ technology:"Mathematics is useful; consider Computer Science or Informatics Practices if available.",
+ healthcare:"Biology, Chemistry and Physics are important for many medical routes; requirements vary by course.",
+ business:"Commerce is a common choice, but other streams can also lead to business degrees.",
+ design:"Most design routes accept different streams; start building a portfolio.",
+ teaching:"Choose subjects you may want to teach; many streams can lead to teaching.",
+ research:"Choose subjects linked to the field you may want to investigate.",
  government:"Any recognised stream can lead to many public-service careers.",
  psychology:"Any stream may be suitable; Psychology, Biology and Sociology can be useful.",
- innovation:"Build foundations in subjects connected to the emerging field you want to explore."
+ innovation:"Choose subjects that build a strong base for the area you want to innovate in."
  };
  const recommendations={
- engineering:["Keep Mathematics, Physics and Chemistry strong; practise applying concepts to real problems.","Explore beginner CAD, electronics, robotics or practical design projects.","For many B.Tech routes, learn about JEE Main and the relevant state/university admission process; check each institution's current criteria."],
- technology:["Build foundations in Mathematics, logical reasoning and programming; start with Python or web development.","Create small projects such as a study planner, website or simple data tool and document what you learn.","Compare B.Tech, BCA, B.Sc. Computer Science and other routes; check each college's subject and entrance requirements."],
- healthcare:["Strengthen Biology, Chemistry and Physics, while building communication and careful observation skills.","Explore medicine, nursing, pharmacy, physiotherapy, diagnostics and public health before choosing a course.","NEET-UG is required for specified medical courses such as MBBS; other healthcare programmes can have different admission routes. Verify current official rules."],
- business:["Build skills in communication, Mathematics, financial literacy, teamwork and problem-solving.","Try a small school/community project: identify a need, plan a service, estimate costs and gather feedback.","Explore B.Com, BBA, economics and management pathways; compare college-specific entrance tests and admission criteria."],
- design:["Practise drawing, visual communication and user-centred problem-solving; keep a portfolio of your work.","Try redesigning an everyday object, poster or app screen and explain your choices.","Explore design programmes and their portfolios/tests, including UCEED, NID or NIFT routes where relevant; check programme-specific eligibility."],
- teaching:["Develop clear communication, patience and strong subject knowledge; practise explaining topics to others.","Try peer learning or create a short lesson, worksheet or explainer video.","A common route is a relevant bachelor's degree followed by the required teacher-education qualification; check current NCTE and recruiting-authority rules, including CTET/TET where applicable."],
- research:["Build strong foundations in your chosen subject, Mathematics/statistics and evidence-based reasoning.","Try a mini research project: ask a question, collect reliable information, analyse it and present your findings.","Explore B.Sc., integrated science, humanities or social-science research routes according to your field; look into institutions such as IISERs or universities and their current admission processes."],
- government:["Strengthen reading, writing, civic awareness, reasoning and understanding of public issues.","Join a school/community initiative and learn how local public services work.","Many civil-service examinations require a recognised bachelor's degree; UPSC CSE and State PSC routes have their own age, attempt and eligibility rules. Check official notifications when eligible."],
- psychology:["Build skills in Biology, Statistics, writing, listening and critical reading; distinguish evidence from assumptions.","Explore introductory psychology and ethical, simple observations or surveys with consent.","Compare BA/BSc Psychology programmes and subject requirements. Professional and clinical roles require further recognised qualifications and supervised training."],
- innovation:["Combine foundations from Mathematics, science, computing, design or social sciences based on the problem you want to solve.","Make a small prototype, test it with users and improve it using feedback.","Explore interdisciplinary degrees, innovation labs, hackathons and research programmes; choose a recognised course that builds depth in your area of interest."]
+ engineering:["B.E. / B.Tech","Diploma → Engineering degree","Mechanical / Civil / Electrical","Computer / Electronics","JEE Main / State CET","Robotics, CAD & design projects"],
+ technology:["B.Tech / B.E. CSE","BCA","B.Sc. Computer Science","B.Sc. IT / Data Science","Python, web & app projects","JEE / CUET / college-specific entry"],
+ healthcare:["MBBS / BDS","B.Sc. Nursing","Pharmacy (B.Pharm)","Physiotherapy (BPT)","Allied health & diagnostics","NEET-UG for specified medical courses; other routes vary"],
+ business:["BBA / BMS","B.Com","B.Com (Accounting & Finance)","Economics","Entrepreneurship & family-business projects","CUET / university-specific entry"],
+ design:["B.Des","B.F.A.","Product / Industrial Design","Communication / Graphic Design","Fashion / Textile Design","UCEED / NID / NIFT routes; eligibility varies"],
+ teaching:["Integrated B.A./B.Sc. B.Ed.","Subject bachelor's + B.Ed.","Early Childhood Education","Special Education","Create lessons & peer-teaching projects","CTET / State TET for applicable posts"],
+ research:["B.Sc. / B.S.","Integrated M.Sc.","B.A. / B.Sc. in social sciences","Research-oriented university programmes","IISER / CUET / institution-specific entry","Science fairs & independent projects"],
+ government:["Any recognised bachelor's degree","UPSC Civil Services","State PSC examinations","SSC / Banking examinations","Defence and other public-service routes","Build current affairs, reasoning & writing skills"],
+ psychology:["B.A. Psychology","B.Sc. Psychology","Applied Psychology","Counselling-related further study","Research / behavioural science","Statistics, volunteering & communication skills"],
+ innovation:["Interdisciplinary B.Tech / B.Sc.","Design + technology programmes","Entrepreneurship / management","AI, sustainability & biotech fields","Innovation labs & hackathons","Build prototypes and portfolio projects"]
  };
  const next=c.courses.split("After Class 12: ")[1]||c.courses;
  const stage=(grade==="IX"||grade==="X")
   ? '<p><strong>After Class 10:</strong> '+after10[c.id]+'</p><p><strong>After Class 12:</strong> '+next+'</p>'
-  : '<p><strong>Your current stage:</strong> '+(grade==="Other"?"Other":"Class "+grade)+'. Check that your subjects meet the entry requirements for your chosen course.</p><p><strong>Possible next step:</strong> '+next+'</p>';
+  : '<p><strong>Your current stage:</strong> '+(grade==="Other"?"Other":"Class "+grade)+'. Check subject and eligibility requirements for each course.</p><p><strong>Possible next step:</strong> '+next+'</p>';
  const items=recommendations[c.id]||[];
- const advice=items.length?'<div class="pathway-recommendations"><strong>Recommendations to explore</strong><ul>'+items.map(item=>'<li>'+item+'</li>').join("")+'</ul></div>':'';
- return stage+advice+'<p class="pathway-note">Course names, entrance tests and eligibility rules can change. Confirm details with the official exam body, institution or regulator before applying.</p>';
+ const advice=items.length?'<div class="pathway-recommendations"><strong>Explore these options</strong><div class="pathway-option-grid">'+items.map(item=>'<span class="pathway-option">'+item+'</span>').join("")+'</div></div>':'';
+ return stage+advice+'<p class="pathway-note">Course availability, entrance tests and eligibility differ by institution and may change. Verify details on official admission websites.</p>';
 }
 function explain(c){
  const dimensions=[["Interests","interest"],["Strengths","strength"],["Subjects","subject"],["Work style","workstyle"]];
