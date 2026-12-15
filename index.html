@@ -2159,14 +2159,27 @@ if (isProjectionRoute) {
   } catch {}
   function mountProjectionControls() {
     const details = document.getElementById("careerDetails");
-    if (!details || !details.querySelector(".career-details-scroll")) return;
+    const host = details?.querySelector(".career-details-scroll") || document.body;
     let panel = document.getElementById("projection-share");
     if (!panel) {
       panel = document.createElement("section");
       panel.id = "projection-share";
       panel.setAttribute("aria-live","polite");
       panel.innerHTML = '<strong>Scrim projection</strong><label class="projection-switch" for="projection-enabled"><span>Live projection</span><input type="checkbox" id="projection-enabled" role="switch" checked></label><p class="projection-help">Laptop 2 stays connected. This laptop sends results only after the Career Compass result card appears.</p><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message">Projection will connect when enabled.</p>';
-      details.querySelector(".career-details-scroll").appendChild(panel);
+      host.appendChild(panel);
+      if (host === document.body) {
+        panel.style.position = "fixed";
+        panel.style.right = "18px";
+        panel.style.bottom = "18px";
+        panel.style.zIndex = "99999";
+        panel.style.maxWidth = "min(420px,calc(100vw - 36px))";
+        panel.style.padding = "14px";
+        panel.style.borderRadius = "14px";
+        panel.style.background = "rgba(12,20,30,.96)";
+        panel.style.color = "#f4f8fb";
+        panel.style.border = "1px solid rgba(120,190,210,.35)";
+        panel.style.boxShadow = "0 12px 36px rgba(0,0,0,.28)";
+      }
       panel.querySelector("#projection-reset").addEventListener("click",resetProjection);
       panel.querySelector("#projection-enabled").addEventListener("change",(event)=>{projectionEnabled=event.target.checked;if(projectionEnabled&&window.__a2c2CurrentCareer)startProjection();else{const message=document.querySelector("#projection-message");if(message)message.textContent="Live projection paused on Laptop 1.";}});
     }
@@ -2200,18 +2213,21 @@ if (isProjectionRoute) {
     }).catch(error=>{
       const message = document.querySelector("#projection-message");
       if (message) message.textContent = error.message || "Could not publish the career result.";
+      throw error;
     });
   }
   async function startProjection() {
     if (!projectionEnabled || !window.__a2c2CurrentCareer || Number(document.documentElement.dataset.stage||"1") < 5) return;
     if (projectionStartPromise) return projectionStartPromise;
     projectionStartPromise = (async()=>{
+      mountProjectionControls();
       const button = document.querySelector("#projection-start");
       const message = document.querySelector("#projection-message");
       if (button) { button.disabled = true; button.textContent = "Connecting…"; }
       if (message) message.textContent = "Connecting projection automatically…";
       try {
         if (!presenterSession) {
+          if (message) message.textContent = "Pairing this laptop as the presenter…";
           presenterSession = await callProjection({action:"setup_global"});
           localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
         }
@@ -2235,7 +2251,11 @@ if (isProjectionRoute) {
           localStorage.removeItem("a2c2ProjectionGlobalPresenter");
         }
         if (button) { button.disabled = false; button.textContent = "Retry projection connection"; }
-        if (message) message.textContent = error.message || "Could not start projection automatically. Reload to retry.";
+        if (message) {
+          message.textContent = error.status === 409
+            ? "This shared projection is paired to another browser. To move presenter control to this laptop, the existing presenter session must be reset and paired again."
+            : (error.message || "Could not start projection automatically. Check your connection and retry.");
+        }
       }
     })();
     try { await projectionStartPromise; } finally { projectionStartPromise = null; }
