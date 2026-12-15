@@ -1987,6 +1987,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
 const PROJECTION_URL = "https://nzlfwbpjjcnsvfdxhaou.supabase.co";
 const PROJECTION_KEY = "sb_publishable_y4E8fqEACLzaceyQAoVszA_dactGtDL";
 const PROJECTION_FN = PROJECTION_URL + "/functions/v1/a2c2-projection";
+const PROJECTION_SITE = "https://a2c2v2.vercel.app";
 const CAREER_IMAGES = {engineering:"engineering",technology:"technology",healthcare:"healthcare",business:"business",design:"design",teaching:"teaching",research:"research",government:"government",psychology:"psychology",innovation:"innovation"};
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const style = document.createElement("style");
@@ -2025,7 +2026,7 @@ async function callProjection(actionData) {
     body:JSON.stringify(actionData)
   });
   const payload = await response.json().catch(()=>({}));
-  if (!response.ok) throw new Error(payload.error || "Projection service request failed ("+response.status+")");
+  if (!response.ok) { const error = new Error(payload.error || "Projection service request failed ("+response.status+")"); error.status = response.status; throw error; }
   return payload;
 }
 
@@ -2054,7 +2055,7 @@ if (isProjectionRoute) {
     Object.entries(CAREER_IMAGES).forEach(([careerId,asset]) => {
       const image = new Image();
       image.decoding = "async";
-      image.src = new URL("assets/professions/"+asset+".webp",location.origin).href;
+      image.src = new URL("assets/professions/"+asset+".webp",PROJECTION_SITE).href;
       preloadedImages.set(careerId,image);
     });
   }
@@ -2156,7 +2157,7 @@ if (isProjectionRoute) {
     if (presenterSession) {
       panel.querySelector("#projection-reset").hidden = false;
       const link = panel.querySelector("#projection-display-link");
-      link.href = location.origin+"/projection";
+      link.href = PROJECTION_SITE+"/projection";
       link.hidden = false;
       link.textContent = "Permanent Laptop 2 link: "+link.href;
       link.onclick = (event)=>{if(navigator.clipboard?.writeText){event.preventDefault();navigator.clipboard.writeText(link.href).then(()=>panel.querySelector("#projection-message").textContent="Permanent link copied. Open it on Laptop 2.");}};
@@ -2165,7 +2166,19 @@ if (isProjectionRoute) {
   function publishCareer(detail) {
     if (!presenterSession) return;
     publishQueue = publishQueue.then(async()=>{
-      await callProjection({action:"publish_global",presenterToken:presenterSession.presenterToken,careerId:detail.id,matchPercent:detail.matchPercent});
+      const publish = () => callProjection({action:"publish_global",presenterToken:presenterSession.presenterToken,careerId:detail.id,matchPercent:detail.matchPercent});
+      try {
+        await publish();
+      } catch(error) {
+        // A token saved on another deployment origin may no longer match the permanent session.
+        // Recover once after an invalid-session response; never rotate a live session on a 409.
+        if (error.status !== 403) throw error;
+        presenterSession = null;
+        localStorage.removeItem("a2c2ProjectionGlobalPresenter");
+        presenterSession = await callProjection({action:"setup_global"});
+        localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
+        await publish();
+      }
       const message = document.querySelector("#projection-message");
       if (message) message.textContent = "Laptop 2 updated: "+detail.name+".";
     }).catch(error=>{
@@ -2191,7 +2204,7 @@ if (isProjectionRoute) {
       // Read the latest selection after setup completes so a fast career change cannot publish a stale result.
       const currentCareer = window.__a2c2CurrentCareer;
       if (projectionEnabled && currentCareer && Number(document.documentElement.dataset.stage||"1") >= 5) await publishCareer(currentCareer);
-      if (message && !currentCareer) message.textContent = "Projection is ready. Open "+location.origin+"/projection on Laptop 2 and leave it open.";
+      if (message && !currentCareer) message.textContent = "Projection is ready. Open "+PROJECTION_SITE+"/projection on Laptop 2 and leave it open.";
     } catch(error) {
       presenterSession = null;
       if (button) { button.disabled = false; button.textContent = "Retry projection connection"; }
