@@ -1996,6 +1996,11 @@ style.textContent = [
 "#projection-share button:disabled{opacity:.55;cursor:wait}",
 "#projection-share .projection-link{display:block;overflow-wrap:anywhere;margin-top:10px;font-size:12px;color:#176b60}",
 "#projection-share .projection-help{font-size:12px;color:#54706c;margin:7px 0}",
+"#projection-share .projection-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;font-weight:700}",
+"#projection-share .projection-switch input{appearance:none;width:42px;height:24px;border-radius:99px;background:#b8c7c4;position:relative;cursor:pointer;transition:background .18s ease;flex:0 0 auto}",
+"#projection-share .projection-switch input:checked{background:#176b60}",
+"#projection-share .projection-switch input:before{content:\"\";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .18s ease}",
+"#projection-share .projection-switch input:checked:before{transform:translateX(18px)}",
 "#projection-share .projection-reset{background:#e4eeec;color:#244c47;margin-left:8px}",
 "body.projection-mode{background:#000!important;color:#fff!important;overflow:hidden}",
 "body.projection-mode .app{display:none!important}",
@@ -2129,6 +2134,8 @@ if (isProjectionRoute) {
 } else {
   let presenterSession = null;
   let publishQueue = Promise.resolve();
+  let projectionEnabled = true;
+  let projectionStartPromise = null;
   try {
     const saved = localStorage.getItem("a2c2ProjectionGlobalPresenter");
     if (saved) presenterSession = JSON.parse(saved);
@@ -2141,9 +2148,10 @@ if (isProjectionRoute) {
       panel = document.createElement("section");
       panel.id = "projection-share";
       panel.setAttribute("aria-live","polite");
-      panel.innerHTML = '<strong>Scrim projection</strong><p class="projection-help">Projection starts automatically. Keep the Laptop 2 projection page open; each new career result appears there automatically.</p><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message">Connecting projection automatically…</p>';
+      panel.innerHTML = '<strong>Scrim projection</strong><label class="projection-switch" for="projection-enabled"><span>Live projection</span><input type="checkbox" id="projection-enabled" role="switch" checked></label><p class="projection-help">Laptop 2 stays connected. This laptop sends results only after the Career Compass result card appears.</p><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message">Projection will connect when enabled.</p>';
       details.querySelector(".career-details-scroll").appendChild(panel);
       panel.querySelector("#projection-reset").addEventListener("click",resetProjection);
+      panel.querySelector("#projection-enabled").addEventListener("change",(event)=>{projectionEnabled=event.target.checked;if(projectionEnabled&&window.__a2c2CurrentCareer)startProjection();else{const message=document.querySelector("#projection-message");if(message)message.textContent="Live projection paused on Laptop 1.";}});
     }
     if (presenterSession) {
       panel.querySelector("#projection-reset").hidden = false;
@@ -2167,6 +2175,9 @@ if (isProjectionRoute) {
     return publishQueue;
   }
   async function startProjection() {
+    if (!projectionEnabled || !window.__a2c2CurrentCareer || Number(document.documentElement.dataset.stage||"1") < 5) return;
+    if (projectionStartPromise) return projectionStartPromise;
+    projectionStartPromise = (async()=>{
     const button = document.querySelector("#projection-start");
     const message = document.querySelector("#projection-message");
     const currentCareer = window.__a2c2CurrentCareer;
@@ -2185,6 +2196,8 @@ if (isProjectionRoute) {
       if (button) { button.disabled = false; button.textContent = "Retry projection connection"; }
       if (message) message.textContent = error.message || "Could not start projection automatically. Reload to retry.";
     }
+    })();
+    try { await projectionStartPromise; } finally { projectionStartPromise = null; }
   }
   async function resetProjection() {
     if (!presenterSession) return;
@@ -2198,15 +2211,14 @@ if (isProjectionRoute) {
   window.addEventListener("a2c2:career-selected",(event)=>{
     window.__a2c2CurrentCareer = event.detail;
     mountProjectionControls();
-    if (presenterSession) publishCareer(event.detail);
+    if (projectionEnabled) startProjection();
   });
   const existingDetails = document.getElementById("careerDetails");
   if (existingDetails) {
     const observer = new MutationObserver(()=>mountProjectionControls());
     observer.observe(existingDetails,{childList:true,subtree:true});
   }
-  // Start the global presenter automatically on every main-site load.
-  startProjection();
+  // Laptop 1 connects only when a result card appears (stage 5 or later).
 }
 </script>
 
