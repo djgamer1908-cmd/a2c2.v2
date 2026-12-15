@@ -1659,6 +1659,13 @@ body:has(.app #screen1.active){
   width:100%;
 }
 </style>
+<style>
+.app:has(#screen5.active) .pathway-recommendations{margin-top:14px;padding:14px 16px;border:1px solid #3b4658;border-radius:12px;background:#182231}
+.app:has(#screen5.active) .pathway-recommendations>strong{display:block;color:#e5c995;margin-bottom:7px;font-size:14px}
+.app:has(#screen5.active) .pathway-recommendations ul{margin:6px 0 0;padding-left:19px}
+.app:has(#screen5.active) .pathway-recommendations li{margin:6px 0;color:#cbd3df;line-height:1.55}
+.app:has(#screen5.active) .pathway-note{margin:12px 0 0;font-size:12px;line-height:1.5;color:#9eabba}
+</style>
 </head>
 <body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="ambient-motion" aria-hidden="true"><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i></div><div class="app">
 <div class="journey-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="journey-progress-fill" id="journeyProgressFill"></div></div><header class="topbar"><div class="brand"><div class="brand-mark">✳</div><div>AI - Assisted Career Compass</div></div><div class="step-label" id="stepLabel">Welcome · 01 / 05</div></header>
@@ -1972,9 +1979,25 @@ function pathway(c){
  psychology:"Any stream may be suitable; Psychology, Biology and Sociology can be useful.",
  innovation:"Build foundations in subjects connected to the emerging field you want to explore."
  };
+ const recommendations={
+ engineering:["Keep Mathematics, Physics and Chemistry strong; practise applying concepts to real problems.","Explore beginner CAD, electronics, robotics or practical design projects.","For many B.Tech routes, learn about JEE Main and the relevant state/university admission process; check each institution's current criteria."],
+ technology:["Build foundations in Mathematics, logical reasoning and programming; start with Python or web development.","Create small projects such as a study planner, website or simple data tool and document what you learn.","Compare B.Tech, BCA, B.Sc. Computer Science and other routes; check each college's subject and entrance requirements."],
+ healthcare:["Strengthen Biology, Chemistry and Physics, while building communication and careful observation skills.","Explore medicine, nursing, pharmacy, physiotherapy, diagnostics and public health before choosing a course.","NEET-UG is required for specified medical courses such as MBBS; other healthcare programmes can have different admission routes. Verify current official rules."],
+ business:["Build skills in communication, Mathematics, financial literacy, teamwork and problem-solving.","Try a small school/community project: identify a need, plan a service, estimate costs and gather feedback.","Explore B.Com, BBA, economics and management pathways; compare college-specific entrance tests and admission criteria."],
+ design:["Practise drawing, visual communication and user-centred problem-solving; keep a portfolio of your work.","Try redesigning an everyday object, poster or app screen and explain your choices.","Explore design programmes and their portfolios/tests, including UCEED, NID or NIFT routes where relevant; check programme-specific eligibility."],
+ teaching:["Develop clear communication, patience and strong subject knowledge; practise explaining topics to others.","Try peer learning or create a short lesson, worksheet or explainer video.","A common route is a relevant bachelor's degree followed by the required teacher-education qualification; check current NCTE and recruiting-authority rules, including CTET/TET where applicable."],
+ research:["Build strong foundations in your chosen subject, Mathematics/statistics and evidence-based reasoning.","Try a mini research project: ask a question, collect reliable information, analyse it and present your findings.","Explore B.Sc., integrated science, humanities or social-science research routes according to your field; look into institutions such as IISERs or universities and their current admission processes."],
+ government:["Strengthen reading, writing, civic awareness, reasoning and understanding of public issues.","Join a school/community initiative and learn how local public services work.","Many civil-service examinations require a recognised bachelor's degree; UPSC CSE and State PSC routes have their own age, attempt and eligibility rules. Check official notifications when eligible."],
+ psychology:["Build skills in Biology, Statistics, writing, listening and critical reading; distinguish evidence from assumptions.","Explore introductory psychology and ethical, simple observations or surveys with consent.","Compare BA/BSc Psychology programmes and subject requirements. Professional and clinical roles require further recognised qualifications and supervised training."],
+ innovation:["Combine foundations from Mathematics, science, computing, design or social sciences based on the problem you want to solve.","Make a small prototype, test it with users and improve it using feedback.","Explore interdisciplinary degrees, innovation labs, hackathons and research programmes; choose a recognised course that builds depth in your area of interest."]
+ };
  const next=c.courses.split("After Class 12: ")[1]||c.courses;
- if(grade==="IX"||grade==="X")return '<p><strong>After Class 10:</strong> '+after10[c.id]+'</p><p><strong>After Class 12:</strong> '+next+'</p>';
- return '<p><strong>Your current stage:</strong> '+(grade==="Other"?"Other":"Class "+grade)+'. Check that your subjects meet the entry requirements for your chosen course.</p><p><strong>Possible next step:</strong> '+next+'</p>';
+ const stage=(grade==="IX"||grade==="X")
+  ? '<p><strong>After Class 10:</strong> '+after10[c.id]+'</p><p><strong>After Class 12:</strong> '+next+'</p>'
+  : '<p><strong>Your current stage:</strong> '+(grade==="Other"?"Other":"Class "+grade)+'. Check that your subjects meet the entry requirements for your chosen course.</p><p><strong>Possible next step:</strong> '+next+'</p>';
+ const items=recommendations[c.id]||[];
+ const advice=items.length?'<div class="pathway-recommendations"><strong>Recommendations to explore</strong><ul>'+items.map(item=>'<li>'+item+'</li>').join("")+'</ul></div>':'';
+ return stage+advice+'<p class="pathway-note">Course names, entrance tests and eligibility rules can change. Confirm details with the official exam body, institution or regulator before applying.</p>';
 }
 function explain(c){
  const dimensions=[["Interests","interest"],["Strengths","strength"],["Subjects","subject"],["Work style","workstyle"]];
