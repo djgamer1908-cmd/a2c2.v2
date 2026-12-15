@@ -2189,8 +2189,10 @@ if (isProjectionRoute) {
     if (button) { button.disabled = true; button.textContent = "Connecting…"; }
     if (message) message.textContent = "Connecting projection automatically…";
     try {
-      presenterSession = await callProjection({action:"setup_global"});
-      localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
+      if (!presenterSession) {
+        presenterSession = await callProjection({action:"setup_global"});
+        localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
+      }
       mountProjectionControls();
       if (currentCareer) await publishCareer(currentCareer);
       if (message) message.textContent = "Projection is ready. Open "+location.origin+"/projection on Laptop 2 and leave it open.";
