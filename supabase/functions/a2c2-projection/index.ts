@@ -73,13 +73,13 @@ Deno.serve(async (req: Request) => {
 
     if (action === "read_global") {
       const { data: session, error } = await admin.from("projection_sessions")
-        .select("career_id,match_percent,expires_at")
+        .select("career_id,match_percent,updated_at,expires_at")
         .eq("id", globalRoomId).maybeSingle();
       if (error) throw error;
       if (!session || new Date(session.expires_at).getTime() < Date.now()) {
         return json({ careerId: null, matchPercent: null });
       }
-      return json({ careerId: session.career_id, matchPercent: session.match_percent });
+      return json({ careerId: session.career_id, matchPercent: session.match_percent, updatedAt: session.updated_at });
     }
 
     if (action === "publish_global" || action === "clear_global") {
@@ -102,11 +102,12 @@ Deno.serve(async (req: Request) => {
           matchPercent < 0 || matchPercent > 100)) {
         return json({ error: "Invalid projection event" }, 400);
       }
+      const updatedAt = new Date().toISOString();
       const { error: updateError } = await admin.from("projection_sessions")
         .update({
           career_id: isClear ? null : careerId,
           match_percent: isClear ? null : matchPercent,
-          updated_at: new Date().toISOString(),
+          updated_at: updatedAt,
         }).eq("id", globalRoomId);
       if (updateError) throw updateError;
 
@@ -119,7 +120,7 @@ Deno.serve(async (req: Request) => {
       await channel.send({
         type: "broadcast",
         event: isClear ? "projection_clear" : "career_result",
-        payload: isClear ? {} : { careerId, matchPercent, updatedAt: new Date().toISOString() },
+        payload: { careerId: isClear ? null : careerId, matchPercent: isClear ? null : matchPercent, updatedAt },
       });
       await admin.removeChannel(channel);
       return json({ ok: true });
