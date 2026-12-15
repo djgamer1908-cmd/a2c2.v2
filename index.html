@@ -2323,8 +2323,10 @@ if (isProjectionRoute) {
     const supabaseClient = createClient(PROJECTION_URL,PROJECTION_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
     supabaseClient.channel("a2c2-projection:public-global",{config:{private:false}})
       .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerId,payload.updatedAt))
-      .on("broadcast",{event:"projection_clear"},({payload})=>{
-        if (acceptUpdate(payload?.updatedAt,"clear|"+String(payload?.updatedAt||""))) { clearPerson(); showStatus("Projection cleared"); }
+      .on("broadcast",{event:"projection_clear"},()=>{
+        // A clear broadcast can arrive late, after a newer career_result.
+        // Re-read the authoritative global state before hiding the hologram.
+        syncLatestProjection();
       })
       .subscribe(async (state)=>{
         if(state==="SUBSCRIBED") {
