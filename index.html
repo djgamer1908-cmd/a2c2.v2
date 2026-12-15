@@ -2050,6 +2050,7 @@ if (isProjectionRoute) {
   const preloadedImages = new Map();
   let imageTransitionId = 0;
   let latestUpdateTime = 0;
+  let latestUpdateSignature = "";
   let polling = false;
   function preloadProfessionImages() {
     Object.entries(CAREER_IMAGES).forEach(([careerId,asset]) => {
@@ -2059,10 +2060,13 @@ if (isProjectionRoute) {
       preloadedImages.set(careerId,image);
     });
   }
-  function acceptUpdate(updatedAt) {
+  function acceptUpdate(updatedAt, signature) {
     const timestamp = Date.parse(updatedAt || "") || Date.now();
     if (timestamp < latestUpdateTime) return false;
-    latestUpdateTime = timestamp;
+    const nextSignature = signature || String(updatedAt || timestamp);
+    if (timestamp === latestUpdateTime && nextSignature === latestUpdateSignature) return false;
+    latestUpdateTime = Math.max(latestUpdateTime,timestamp);
+    latestUpdateSignature = nextSignature;
     return true;
   }
   function clearPerson() {
@@ -2076,7 +2080,7 @@ if (isProjectionRoute) {
     },reduceMotion?0:260);
   }
   function showCareer(careerId,updatedAt) {
-    if (!acceptUpdate(updatedAt)) return;
+    if (!acceptUpdate(updatedAt,"career|"+careerId+"|"+String(updatedAt||""))) return;
     const transitionId = ++imageTransitionId;
     const cached = preloadedImages.get(careerId);
     if (!cached) { showStatus("Unknown profession received",true); return; }
@@ -2103,10 +2107,12 @@ if (isProjectionRoute) {
     polling = true;
     try {
       const latest = await callProjection({action:"read_global"});
-      const timestamp = Date.parse(latest.updatedAt || "") || 0;
-      if (timestamp > latestUpdateTime) {
+      const signature = latest.careerId
+        ? "career|"+latest.careerId+"|"+String(latest.updatedAt||"")
+        : "clear|"+String(latest.updatedAt||"");
+      if (signature !== latestUpdateSignature) {
         if (latest.careerId) showCareer(latest.careerId,latest.updatedAt);
-        else if (acceptUpdate(latest.updatedAt)) { clearPerson(); showStatus("Projection cleared"); }
+        else if (acceptUpdate(latest.updatedAt,signature)) { clearPerson(); showStatus("Projection cleared"); }
       }
     } catch(error) {
       showStatus("Reconnecting to A2C2…",true);
@@ -2124,7 +2130,7 @@ if (isProjectionRoute) {
     supabaseClient.channel("a2c2-projection:public-global",{config:{private:false}})
       .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerId,payload.updatedAt))
       .on("broadcast",{event:"projection_clear"},({payload})=>{
-        if (acceptUpdate(payload?.updatedAt)) { clearPerson(); showStatus("Projection cleared"); }
+        if (acceptUpdate(payload?.updatedAt,"clear|"+String(payload?.updatedAt||""))) { clearPerson(); showStatus("Projection cleared"); }
       })
       .subscribe(async (state)=>{
         if(state==="SUBSCRIBED") {
@@ -2137,9 +2143,16 @@ if (isProjectionRoute) {
   }
 } else {
   let presenterSession = null;
-  let publishQueue = Promise.resolve();
+  let projectionQueue = Promise.resolve();
   let projectionEnabled = true;
   let projectionStartPromise = null;
+  let projectionRevision = 0;
+
+  function enqueueProjectionOperation(operation) {
+    const result = projectionQueue.then(operation,operation);
+    projectionQueue = result.catch(()=>{});
+    return result;
+  }
   try {
     const saved = localStorage.getItem("a2c2ProjectionGlobalPresenter");
     if (saved) presenterSession = JSON.parse(saved);
@@ -2167,14 +2180,14 @@ if (isProjectionRoute) {
     }
   }
   function publishCareer(detail) {
-    if (!presenterSession) return;
-    publishQueue = publishQueue.then(async()=>{
+    if (!detail) return Promise.resolve();
+    return enqueueProjectionOperation(async()=>{
+      if (!presenterSession) throw new Error("Projection session is not ready.");
       const publish = () => callProjection({action:"publish_global",presenterToken:presenterSession.presenterToken,careerId:detail.id,matchPercent:detail.matchPercent});
       try {
         await publish();
       } catch(error) {
-        // A token saved on another deployment origin may no longer match the permanent session.
-        // Recover once after an invalid-session response; never rotate a live session on a 409.
+        // Recover once only for a stale presenter token; never rotate a session on a 409.
         if (error.status !== 403) throw error;
         presenterSession = null;
         localStorage.removeItem("a2c2ProjectionGlobalPresenter");
@@ -2186,47 +2199,63 @@ if (isProjectionRoute) {
       if (message) message.textContent = "Laptop 2 updated: "+detail.name+".";
     }).catch(error=>{
       const message = document.querySelector("#projection-message");
-      if (message) message.textContent = error.message;
+      if (message) message.textContent = error.message || "Could not publish the career result.";
     });
-    return publishQueue;
   }
   async function startProjection() {
     if (!projectionEnabled || !window.__a2c2CurrentCareer || Number(document.documentElement.dataset.stage||"1") < 5) return;
     if (projectionStartPromise) return projectionStartPromise;
     projectionStartPromise = (async()=>{
-    const button = document.querySelector("#projection-start");
-    const message = document.querySelector("#projection-message");
-    if (button) { button.disabled = true; button.textContent = "Connecting…"; }
-    if (message) message.textContent = "Connecting projection automatically…";
-    try {
-      if (!presenterSession) {
-        presenterSession = await callProjection({action:"setup_global"});
-        localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
+      const button = document.querySelector("#projection-start");
+      const message = document.querySelector("#projection-message");
+      if (button) { button.disabled = true; button.textContent = "Connecting…"; }
+      if (message) message.textContent = "Connecting projection automatically…";
+      try {
+        if (!presenterSession) {
+          presenterSession = await callProjection({action:"setup_global"});
+          localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
+        }
+        mountProjectionControls();
+
+        // Every result event increments the revision. Keep publishing until the
+        // latest revision has been sent, even when setup was already in progress.
+        let handledRevision = -1;
+        while (projectionEnabled && Number(document.documentElement.dataset.stage||"1") >= 5) {
+          const revision = projectionRevision;
+          const currentCareer = window.__a2c2CurrentCareer;
+          if (!currentCareer) break;
+          await publishCareer(currentCareer);
+          handledRevision = revision;
+          if (handledRevision === projectionRevision) break;
+        }
+        if (message && !window.__a2c2CurrentCareer) message.textContent = "Projection is ready. Open "+PROJECTION_SITE+"/projection on Laptop 2 and leave it open.";
+      } catch(error) {
+        if (error.status === 403) {
+          presenterSession = null;
+          localStorage.removeItem("a2c2ProjectionGlobalPresenter");
+        }
+        if (button) { button.disabled = false; button.textContent = "Retry projection connection"; }
+        if (message) message.textContent = error.message || "Could not start projection automatically. Reload to retry.";
       }
-      mountProjectionControls();
-      // Read the latest selection after setup completes so a fast career change cannot publish a stale result.
-      const currentCareer = window.__a2c2CurrentCareer;
-      if (projectionEnabled && currentCareer && Number(document.documentElement.dataset.stage||"1") >= 5) await publishCareer(currentCareer);
-      if (message && !currentCareer) message.textContent = "Projection is ready. Open "+PROJECTION_SITE+"/projection on Laptop 2 and leave it open.";
-    } catch(error) {
-      presenterSession = null;
-      if (button) { button.disabled = false; button.textContent = "Retry projection connection"; }
-      if (message) message.textContent = error.message || "Could not start projection automatically. Reload to retry.";
-    }
     })();
     try { await projectionStartPromise; } finally { projectionStartPromise = null; }
   }
   async function resetProjection() {
-    if (!presenterSession) return;
     const message = document.querySelector("#projection-message");
+    if (!presenterSession) return;
     try {
-      await callProjection({action:"clear_global",presenterToken:presenterSession.presenterToken});
-      message.textContent = "Laptop 2 projection cleared.";
-    } catch(error) { message.textContent = error.message; }
+      await enqueueProjectionOperation(()=>callProjection({action:"clear_global",presenterToken:presenterSession.presenterToken}));
+      if (message) message.textContent = "Laptop 2 projection cleared.";
+    } catch(error) { if (message) message.textContent = error.message; }
   }
-  window.addEventListener("a2c2:projection-clear",()=>{window.__a2c2CurrentCareer=null;if(presenterSession)resetProjection();});
+  window.addEventListener("a2c2:projection-clear",()=>{
+    window.__a2c2CurrentCareer=null;
+    projectionRevision++;
+    if(presenterSession)resetProjection();
+  });
   window.addEventListener("a2c2:career-selected",(event)=>{
     window.__a2c2CurrentCareer = event.detail;
+    projectionRevision++;
     mountProjectionControls();
     if (projectionEnabled) startProjection();
   });
