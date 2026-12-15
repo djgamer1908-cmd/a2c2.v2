@@ -1646,6 +1646,19 @@ body:has(.app #screen1.active){
 }
 </style>
 
+
+<style>
+/* Results card: remove the unused portrait column after profession images were removed. */
+.app:has(#screen5.active) .career-title-row{
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:0!important;
+}
+.app:has(#screen5.active) .career-title-copy{
+  grid-column:1!important;
+  grid-row:1!important;
+  width:100%;
+}
+</style>
 </head>
 <body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="ambient-motion" aria-hidden="true"><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i></div><div class="app">
 <div class="journey-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="journey-progress-fill" id="journeyProgressFill"></div></div><header class="topbar"><div class="brand"><div class="brand-mark">✳</div><div>AI - Assisted Career Compass</div></div><div class="step-label" id="stepLabel">Welcome · 01 / 05</div></header>
