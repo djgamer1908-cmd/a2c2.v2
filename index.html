@@ -2348,59 +2348,11 @@ if (isProjectionRoute) {
     projectionQueue = result.catch(()=>{});
     return result;
   }
-  function mountProjectionControls() {
-    const details = document.getElementById("careerDetails");
-    const host = details?.querySelector(".career-details-scroll") || document.body;
-    let panel = document.getElementById("projection-share");
-    if (!panel) {
-      panel = document.createElement("section");
-      panel.id = "projection-share";
-      panel.setAttribute("aria-live","polite");
-      panel.innerHTML = '<strong>Scrim projection</strong><label class="projection-switch" for="projection-enabled"><span>Live projection</span><input type="checkbox" id="projection-enabled" role="switch" checked></label><p class="projection-help">Any browser can publish a result. Open the projection link on the display device.</p><button type="button" class="projection-reset" id="projection-reset">Clear projection</button><a class="projection-link" id="projection-display-link" target="_blank" rel="noopener">Open projection screen</a><p class="projection-help" id="projection-message">Projection is ready. It will update when a result appears.</p>';
-      host.appendChild(panel);
-      if (host === document.body) {
-        panel.style.position = "fixed";
-        panel.style.right = "18px";
-        panel.style.bottom = "18px";
-        panel.style.zIndex = "99999";
-        panel.style.maxWidth = "min(420px,calc(100vw - 36px))";
-        panel.style.padding = "14px";
-        panel.style.borderRadius = "14px";
-        panel.style.background = "rgba(12,20,30,.96)";
-        panel.style.color = "#f4f8fb";
-        panel.style.border = "1px solid rgba(120,190,210,.35)";
-        panel.style.boxShadow = "0 12px 36px rgba(0,0,0,.28)";
-      }
-      panel.querySelector("#projection-reset").addEventListener("click",resetProjection);
-      panel.querySelector("#projection-enabled").addEventListener("change",(event)=>{
-        projectionEnabled=event.target.checked;
-        if(projectionEnabled&&window.__a2c2CurrentCareer)startProjection();
-        else {
-          const message=document.querySelector("#projection-message");
-          if(message)message.textContent="Live projection paused in this browser.";
-        }
-      });
-    }
-    const link = panel.querySelector("#projection-display-link");
-    link.href = PROJECTION_SITE+"/projection";
-    link.onclick = (event)=>{
-      if(navigator.clipboard?.writeText){
-        event.preventDefault();
-        navigator.clipboard.writeText(link.href).then(()=>{
-          panel.querySelector("#projection-message").textContent="Projection link copied.";
-        });
-      }
-    };
-  }
   function publishCareer(detail) {
     if (!detail) return Promise.resolve();
     return enqueueProjectionOperation(async()=>{
       await callProjection({action:"publish_global",careerId:detail.id,matchPercent:detail.matchPercent});
-      const message = document.querySelector("#projection-message");
-      if (message) message.textContent = "Projection updated: "+detail.name+".";
     }).catch(error=>{
-      const message = document.querySelector("#projection-message");
-      if (message) message.textContent = error.message || "Could not publish the career result.";
       throw error;
     });
   }
@@ -2408,11 +2360,6 @@ if (isProjectionRoute) {
     if (!projectionEnabled || !window.__a2c2CurrentCareer || Number(document.documentElement.dataset.stage||"1") < 5) return;
     if (projectionStartPromise) return projectionStartPromise;
     projectionStartPromise = (async()=>{
-      mountProjectionControls();
-      const button = document.querySelector("#projection-start");
-      const message = document.querySelector("#projection-message");
-      if (button) { button.disabled = true; button.textContent = "Updating projection…"; }
-      if (message) message.textContent = "Sending your career result to the projection…";
       try {
         let handledRevision = -1;
         while (projectionEnabled && Number(document.documentElement.dataset.stage||"1") >= 5) {
@@ -2424,8 +2371,7 @@ if (isProjectionRoute) {
           if (handledRevision === projectionRevision) break;
         }
       } catch(error) {
-        if (button) { button.disabled = false; button.textContent = "Retry projection update"; }
-        if (message) message.textContent = error.message || "Could not update projection. Check your connection and retry.";
+        console.warn("Could not update the external career projection.",error);
       }
     })();
     try { await projectionStartPromise; } finally { projectionStartPromise = null; }
@@ -2445,15 +2391,12 @@ if (isProjectionRoute) {
   window.addEventListener("a2c2:career-selected",(event)=>{
     window.__a2c2CurrentCareer = event.detail;
     projectionRevision++;
-    mountProjectionControls();
     if (projectionEnabled) startProjection();
   });
   const existingDetails = document.getElementById("careerDetails");
   if (existingDetails) {
-    const observer = new MutationObserver(()=>mountProjectionControls());
-    observer.observe(existingDetails,{childList:true,subtree:true});
   }
-  // Any browser can publish once its own result card appears (stage 5 or later).
+  // Publish automatically when the result card appears; no on-page projection control card is shown.
 }
 </script>
 
