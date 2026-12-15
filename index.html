@@ -2157,14 +2157,11 @@ if (isProjectionRoute) {
       panel = document.createElement("section");
       panel.id = "projection-share";
       panel.setAttribute("aria-live","polite");
-      panel.innerHTML = '<strong>Scrim projection</strong><p class="projection-help">Permanent public screen: open the same URL on Laptop 2 once. Anyone with the URL can view the current profession.</p><button type="button" id="projection-start">Enable permanent projection</button><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message"></p>';
+      panel.innerHTML = '<strong>Scrim projection</strong><p class="projection-help">Projection starts automatically. Keep the Laptop 2 projection page open; each new career result appears there automatically.</p><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message">Connecting projection automatically…</p>';
       details.querySelector(".career-details-scroll").appendChild(panel);
-      panel.querySelector("#projection-start").addEventListener("click",startProjection);
       panel.querySelector("#projection-reset").addEventListener("click",resetProjection);
     }
     if (presenterSession) {
-      panel.querySelector("#projection-start").textContent = "Projection session active";
-      panel.querySelector("#projection-start").disabled = true;
       panel.querySelector("#projection-reset").hidden = false;
       const link = panel.querySelector("#projection-display-link");
       link.href = location.origin+"/projection";
@@ -2189,19 +2186,18 @@ if (isProjectionRoute) {
     const button = document.querySelector("#projection-start");
     const message = document.querySelector("#projection-message");
     const currentCareer = window.__a2c2CurrentCareer;
-    button.disabled = true;
-    button.textContent = "Enabling…";
+    if (button) { button.disabled = true; button.textContent = "Connecting…"; }
+    if (message) message.textContent = "Connecting projection automatically…";
     try {
       presenterSession = await callProjection({action:"setup_global"});
       localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
       mountProjectionControls();
       if (currentCareer) await publishCareer(currentCareer);
-      message.textContent = "Permanent projection is ready. Open "+location.origin+"/projection on Laptop 2 once; keep that tab open.";
+      if (message) message.textContent = "Projection is ready. Open "+location.origin+"/projection on Laptop 2 and leave it open.";
     } catch(error) {
       presenterSession = null;
-      button.disabled = false;
-      button.textContent = "Enable permanent projection";
-      message.textContent = error.message || "Could not start projection.";
+      if (button) { button.disabled = false; button.textContent = "Retry projection connection"; }
+      if (message) message.textContent = error.message || "Could not start projection automatically. Reload to retry.";
     }
   }
   async function resetProjection() {
@@ -2223,6 +2219,8 @@ if (isProjectionRoute) {
     const observer = new MutationObserver(()=>mountProjectionControls());
     observer.observe(existingDetails,{childList:true,subtree:true});
   }
+  // Start the global presenter automatically on every main-site load.
+  startProjection();
 }
 </script>
 
