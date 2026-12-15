@@ -1541,6 +1541,9 @@ body:has(.app #screen1.active){
 
 <style id="needle-pivot-alignment">
 
+
+/* Align the complete compass assembly higher in its panel. Moving the wheel-area wrapper keeps the wheel art, labels, and needle together. */
+.app:has(#screen5.active) .wheel-area{translate:0 -18px!important;}
 /* Needle pivot is now at the exact centre of the image canvas. */
 .wheel-area .compass-needle{
   transform-origin:50% 50%!important;
