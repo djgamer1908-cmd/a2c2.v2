@@ -2165,7 +2165,7 @@ if (isProjectionRoute) {
       panel = document.createElement("section");
       panel.id = "projection-share";
       panel.setAttribute("aria-live","polite");
-      panel.innerHTML = '<strong>Scrim projection</strong><label class="projection-switch" for="projection-enabled"><span>Live projection</span><input type="checkbox" id="projection-enabled" role="switch" checked></label><p class="projection-help">Laptop 2 stays connected. This laptop sends results only after the Career Compass result card appears.</p><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message">Projection will connect when enabled.</p>';
+      panel.innerHTML = '<strong>Scrim projection</strong><label class="projection-switch" for="projection-enabled"><span>Live projection</span><input type="checkbox" id="projection-enabled" role="switch" checked></label><p class="projection-help">Open the projection link in any browser. Each browser running Career Compass can publish its own result when the result card appears.</p><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message">Projection will connect when enabled.</p>';
       host.appendChild(panel);
       if (host === document.body) {
         panel.style.position = "fixed";
