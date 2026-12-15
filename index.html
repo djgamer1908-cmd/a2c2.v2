@@ -1717,14 +1717,15 @@ function makeChecks(){
 }
 function saveDetails(){const name=document.getElementById("studentName").value.trim(),grade=document.querySelector('input[name="studentClass"]:checked');const error=document.getElementById("detailsError");if(!name){error.textContent="Please enter your name to continue.";return}if(!grade){error.textContent="Please choose your current class.";return}student.name=name;student.grade=grade.value;error.textContent="";goTo(3)}
 function collect(key){return [...document.querySelectorAll('input[name="'+key+'"]:checked')].map(x=>x.value)}
-function showResults(){
+async function showResults(){
+ if(pageTransitionBusy)return;
  student.interest=collect("interest");student.strength=collect("strength");student.subject=collect("subject");student.workstyle=collect("workstyle");
  const error=document.getElementById("questionError");
  const missing=["interest","strength","subject","workstyle"].filter(key=>!student[key].length);
  if(missing.length){error.textContent="Choose at least one option in each checklist before continuing.";return;}
  const over=Object.keys(SELECTION_LIMITS).find(key=>student[key].length>SELECTION_LIMITS[key]);
  if(over){error.textContent="Please stay within the selection limits shown on each checklist.";return;}
- error.textContent="";ranked=scoreProfile();shownCareerIndices=[];document.getElementById("greetingName").textContent=student.name;buildWheel();renderChallenge();goTo(4);
+ error.textContent="";ranked=scoreProfile();shownCareerIndices=[];document.getElementById("greetingName").textContent=student.name;buildWheel();renderChallenge();await goTo(4);
 }
 const SCORE_WEIGHTS={interest:15,strength:20,subject:15,workstyle:15,scenario:35};
 // Keep secondary relevance selective and consistent across primary career choices.
