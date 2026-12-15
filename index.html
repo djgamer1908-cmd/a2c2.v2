@@ -2142,7 +2142,6 @@ if (isProjectionRoute) {
     showStatus(error.message || "Could not connect to the projection session",true);
   }
 } else {
-  let presenterSession = null;
   let projectionQueue = Promise.resolve();
   let projectionEnabled = true;
   let projectionStartPromise = null;
@@ -2153,10 +2152,6 @@ if (isProjectionRoute) {
     projectionQueue = result.catch(()=>{});
     return result;
   }
-  try {
-    const saved = localStorage.getItem("a2c2ProjectionGlobalPresenter");
-    if (saved) presenterSession = JSON.parse(saved);
-  } catch {}
   function mountProjectionControls() {
     const details = document.getElementById("careerDetails");
     const host = details?.querySelector(".career-details-scroll") || document.body;
@@ -2165,7 +2160,7 @@ if (isProjectionRoute) {
       panel = document.createElement("section");
       panel.id = "projection-share";
       panel.setAttribute("aria-live","polite");
-      panel.innerHTML = '<strong>Scrim projection</strong><label class="projection-switch" for="projection-enabled"><span>Live projection</span><input type="checkbox" id="projection-enabled" role="switch" checked></label><p class="projection-help">Open the projection link in any browser. Each browser running Career Compass can publish its own result when the result card appears.</p><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message">Projection will connect when enabled.</p>';
+      panel.innerHTML = '<strong>Scrim projection</strong><label class="projection-switch" for="projection-enabled"><span>Live projection</span><input type="checkbox" id="projection-enabled" role="switch" checked></label><p class="projection-help">Any browser can publish a result. Open the projection link on the display device.</p><button type="button" class="projection-reset" id="projection-reset">Clear projection</button><a class="projection-link" id="projection-display-link" target="_blank" rel="noopener">Open projection screen</a><p class="projection-help" id="projection-message">Projection is ready. It will update when a result appears.</p>';
       host.appendChild(panel);
       if (host === document.body) {
         panel.style.position = "fixed";
@@ -2181,35 +2176,32 @@ if (isProjectionRoute) {
         panel.style.boxShadow = "0 12px 36px rgba(0,0,0,.28)";
       }
       panel.querySelector("#projection-reset").addEventListener("click",resetProjection);
-      panel.querySelector("#projection-enabled").addEventListener("change",(event)=>{projectionEnabled=event.target.checked;if(projectionEnabled&&window.__a2c2CurrentCareer)startProjection();else{const message=document.querySelector("#projection-message");if(message)message.textContent="Live projection paused on Laptop 1.";}});
+      panel.querySelector("#projection-enabled").addEventListener("change",(event)=>{
+        projectionEnabled=event.target.checked;
+        if(projectionEnabled&&window.__a2c2CurrentCareer)startProjection();
+        else {
+          const message=document.querySelector("#projection-message");
+          if(message)message.textContent="Live projection paused in this browser.";
+        }
+      });
     }
-    if (presenterSession) {
-      panel.querySelector("#projection-reset").hidden = false;
-      const link = panel.querySelector("#projection-display-link");
-      link.href = PROJECTION_SITE+"/projection";
-      link.hidden = false;
-      link.textContent = "Permanent Laptop 2 link: "+link.href;
-      link.onclick = (event)=>{if(navigator.clipboard?.writeText){event.preventDefault();navigator.clipboard.writeText(link.href).then(()=>panel.querySelector("#projection-message").textContent="Permanent link copied. Open it on Laptop 2.");}};
-    }
+    const link = panel.querySelector("#projection-display-link");
+    link.href = PROJECTION_SITE+"/projection";
+    link.onclick = (event)=>{
+      if(navigator.clipboard?.writeText){
+        event.preventDefault();
+        navigator.clipboard.writeText(link.href).then(()=>{
+          panel.querySelector("#projection-message").textContent="Projection link copied.";
+        });
+      }
+    };
   }
   function publishCareer(detail) {
     if (!detail) return Promise.resolve();
     return enqueueProjectionOperation(async()=>{
-      if (!presenterSession) throw new Error("Projection session is not ready.");
-      const publish = () => callProjection({action:"publish_global",presenterToken:presenterSession.presenterToken,careerId:detail.id,matchPercent:detail.matchPercent});
-      try {
-        await publish();
-      } catch(error) {
-        // Recover once only for a stale presenter token; never rotate a session on a 409.
-        if (error.status !== 403) throw error;
-        presenterSession = null;
-        localStorage.removeItem("a2c2ProjectionGlobalPresenter");
-        presenterSession = await callProjection({action:"setup_global"});
-        localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
-        await publish();
-      }
+      await callProjection({action:"publish_global",careerId:detail.id,matchPercent:detail.matchPercent});
       const message = document.querySelector("#projection-message");
-      if (message) message.textContent = "Laptop 2 updated: "+detail.name+".";
+      if (message) message.textContent = "Projection updated: "+detail.name+".";
     }).catch(error=>{
       const message = document.querySelector("#projection-message");
       if (message) message.textContent = error.message || "Could not publish the career result.";
@@ -2223,18 +2215,9 @@ if (isProjectionRoute) {
       mountProjectionControls();
       const button = document.querySelector("#projection-start");
       const message = document.querySelector("#projection-message");
-      if (button) { button.disabled = true; button.textContent = "Connecting…"; }
-      if (message) message.textContent = "Connecting projection automatically…";
+      if (button) { button.disabled = true; button.textContent = "Updating projection…"; }
+      if (message) message.textContent = "Sending your career result to the projection…";
       try {
-        if (!presenterSession) {
-          if (message) message.textContent = "Pairing this laptop as the presenter…";
-          presenterSession = await callProjection({action:"setup_global"});
-          localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
-        }
-        mountProjectionControls();
-
-        // Every result event increments the revision. Keep publishing until the
-        // latest revision has been sent, even when setup was already in progress.
         let handledRevision = -1;
         while (projectionEnabled && Number(document.documentElement.dataset.stage||"1") >= 5) {
           const revision = projectionRevision;
@@ -2244,34 +2227,24 @@ if (isProjectionRoute) {
           handledRevision = revision;
           if (handledRevision === projectionRevision) break;
         }
-        if (message && !window.__a2c2CurrentCareer) message.textContent = "Projection is ready. Open "+PROJECTION_SITE+"/projection on Laptop 2 and leave it open.";
       } catch(error) {
-        if (error.status === 403) {
-          presenterSession = null;
-          localStorage.removeItem("a2c2ProjectionGlobalPresenter");
-        }
-        if (button) { button.disabled = false; button.textContent = "Retry projection connection"; }
-        if (message) {
-          message.textContent = error.status === 409
-            ? "This shared projection is paired to another browser. To move presenter control to this laptop, the existing presenter session must be reset and paired again."
-            : (error.message || "Could not start projection automatically. Check your connection and retry.");
-        }
+        if (button) { button.disabled = false; button.textContent = "Retry projection update"; }
+        if (message) message.textContent = error.message || "Could not update projection. Check your connection and retry.";
       }
     })();
     try { await projectionStartPromise; } finally { projectionStartPromise = null; }
   }
   async function resetProjection() {
     const message = document.querySelector("#projection-message");
-    if (!presenterSession) return;
     try {
-      await enqueueProjectionOperation(()=>callProjection({action:"clear_global",presenterToken:presenterSession.presenterToken}));
-      if (message) message.textContent = "Laptop 2 projection cleared.";
+      await enqueueProjectionOperation(()=>callProjection({action:"clear_global"}));
+      if (message) message.textContent = "Projection cleared.";
     } catch(error) { if (message) message.textContent = error.message; }
   }
   window.addEventListener("a2c2:projection-clear",()=>{
     window.__a2c2CurrentCareer=null;
     projectionRevision++;
-    if(presenterSession)resetProjection();
+    resetProjection();
   });
   window.addEventListener("a2c2:career-selected",(event)=>{
     window.__a2c2CurrentCareer = event.detail;
