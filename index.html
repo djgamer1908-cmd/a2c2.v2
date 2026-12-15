@@ -1889,8 +1889,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let renderer,scene,camera,root,needle,ringA,ringB,ringC,raf=0,last=0,visible=true;
   try{
-    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:"low-power",stencil:false,depth:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.0));
     renderer.setSize(window.innerWidth,window.innerHeight,false);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -1942,13 +1942,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     const needleSpine=new THREE.Mesh(new THREE.BoxGeometry(.018,1.5,.035),gold);needleSpine.position.y=.48;needleSpine.position.z=.14;needle.add(needleSpine);
     const markerGeo=new THREE.SphereGeometry(.075,16,12);
     for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const marker=new THREE.Mesh(markerGeo,i%2?mint:gold);marker.position.set(Math.sin(a)*2.82,Math.cos(a)*2.82,.02);root.add(marker)}
-    const starCount=110,positions=new Float32Array(starCount*3),sizes=new Float32Array(starCount);
+    const starCount=55,positions=new Float32Array(starCount*3),sizes=new Float32Array(starCount);
     for(let i=0;i<starCount;i++){positions[i*3]=(Math.random()-.5)*19;positions[i*3+1]=(Math.random()-.5)*12;positions[i*3+2]=-2-Math.random()*9;sizes[i]=Math.random()}
     const starGeo=new THREE.BufferGeometry();starGeo.setAttribute("position",new THREE.BufferAttribute(positions,3));starGeo.setAttribute("aSize",new THREE.BufferAttribute(sizes,1));
     const starMat=new THREE.PointsMaterial({color:0x9fc7d9,size:.018,transparent:true,opacity:.62,sizeAttenuation:true,depthWrite:false});
     scene.add(new THREE.Points(starGeo,starMat));
     const glow=new THREE.Mesh(new THREE.CircleGeometry(3.5,64),new THREE.MeshBasicMaterial({color:0x1a9c83,transparent:true,opacity:.055,depthWrite:false}));glow.position.z=-.8;root.add(glow);
-    const resize=()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(w,h,false)};
+    const resize=()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.0));renderer.setSize(w,h,false)};
     window.addEventListener("resize",resize,{passive:true});
     document.addEventListener("visibilitychange",()=>{visible=!document.hidden;if(visible&&!raf){last=0;raf=requestAnimationFrame(render)}else if(!visible&&raf){cancelAnimationFrame(raf);raf=0}});
     let targetScale=window.innerWidth<850?.45:.78;
@@ -1969,7 +1969,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.m
     window.addEventListener("resize",updateStage,{passive:true});
     window.addEventListener("scroll",()=>{scrollY=window.scrollY;if(Number(document.documentElement.dataset.stage||"1")===1)updateStage();},{passive:true});
     updateStage();
-    function render(now){raf=0;if(!visible)return;if(!reduce&&now-last<16){raf=requestAnimationFrame(render);return}const dt=Math.min((now-last)/1000||0,.05);last=now;
+    function render(now){raf=0;if(!visible)return;if(!reduce&&now-last<33.333){raf=requestAnimationFrame(render);return}const dt=Math.min((now-last)/1000||0,.05);last=now;
       if(!reduce){
         // Keep the compass internals continuously alive while its screen position
         // only changes in response to scrolling or a screen transition.
