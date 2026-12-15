@@ -1546,7 +1546,7 @@ body:has(.app #screen1.active){
 /* Keep the wheel fixed; raise only its labels and the rotating needle. */
 .app:has(#screen5.active) .wheel-area{translate:none!important;}
 .app:has(#screen5.active) .wheel-area .wheel-labels{transform:translateY(-14px)!important;}
-.app:has(#screen5.active) .wheel-area > .compass-needle{top:calc(50% - 14px)!important;}
+.app:has(#screen5.active) .wheel-area > .compass-needle{top:calc(50% - 14px)!important;left:calc(50% + 0.25px)!important;}
 /* Needle pivot is now at the exact centre of the image canvas. */
 .wheel-area .compass-needle{
   transform-origin:50% 50%!important;
