@@ -2099,7 +2099,7 @@ if (isProjectionRoute) {
     }
   }
   async function syncLatestProjection() {
-    if (polling || document.hidden) return;
+    if (polling) return;
     polling = true;
     try {
       const latest = await callProjection({action:"read_global"});
@@ -2113,6 +2113,11 @@ if (isProjectionRoute) {
     } finally { polling = false; }
   }
   preloadProfessionImages();
+  // Poll independently of Realtime so the projection still catches every saved result
+  // if a broadcast is missed, the channel reconnects, or this tab is in the background.
+  syncLatestProjection();
+  window.setInterval(syncLatestProjection,1000);
+  document.addEventListener("visibilitychange",()=>{syncLatestProjection();});
   try {
     const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.49.1");
     const supabaseClient = createClient(PROJECTION_URL,PROJECTION_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -2127,8 +2132,6 @@ if (isProjectionRoute) {
           await syncLatestProjection();
         } else if(state==="CHANNEL_ERROR" || state==="TIMED_OUT") showStatus("Reconnecting to A2C2…",true);
       });
-    window.setInterval(syncLatestProjection,1200);
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncLatestProjection();});
   } catch(error) {
     showStatus(error.message || "Could not connect to the projection session",true);
   }
