@@ -2147,6 +2147,8 @@ if (isProjectionRoute) {
   let projectionStartPromise = null;
   let projectionRevision = 0;
 
+  try { localStorage.removeItem("a2c2ProjectionGlobalPresenter"); } catch {}
+
   function enqueueProjectionOperation(operation) {
     const result = projectionQueue.then(operation,operation);
     projectionQueue = result.catch(()=>{});
