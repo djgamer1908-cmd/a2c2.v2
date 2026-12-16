@@ -2227,22 +2227,38 @@ async function callProjection(actionData) {
 }
 
 function applyCalibration(stage, calibration) {
-  const pts = calibration?.points?.length === 4 ? calibration.points : DEFAULT_CALIBRATION.points;
-  const [p0,p1,p2,p3] = pts;
-  const dx1=p1.x-p2.x, dx2=p3.x-p2.x, dx3=p0.x-p1.x+p2.x-p3.x;
-  const dy1=p1.y-p2.y, dy2=p3.y-p2.y, dy3=p0.y-p1.y+p2.y-p3.y;
+  // Map the four corners of the full source viewport to the four saved screen points.
+  // CSS matrix3d is column-major; the perspective terms must be in slots 4 and 8.
+  const points = calibration?.points?.length === 4 ? calibration.points : DEFAULT_CALIBRATION.points;
+  const [tl,tr,br,bl] = points;
+  const dx1=tr.x-br.x, dx2=bl.x-br.x, dx3=tl.x-tr.x+br.x-bl.x;
+  const dy1=tr.y-br.y, dy2=bl.y-br.y, dy3=tl.y-tr.y+br.y-bl.y;
   const denominator=dx1*dy2-dx2*dy1;
   let g=0,h=0;
   if (Math.abs(dx3)>1e-8 || Math.abs(dy3)>1e-8) {
-    if (Math.abs(denominator)<1e-8) return;
+    if (Math.abs(denominator)<1e-8) {
+      stage.style.transform="none";
+      return false;
+    }
     g=(dx3*dy2-dx2*dy3)/denominator;
     h=(dx1*dy3-dx3*dy1)/denominator;
   }
-  const a=p1.x-p0.x+g*p1.x, b=p1.y-p0.y+g*p1.y;
-  const c=p3.x-p0.x+h*p3.x, d=p3.y-p0.y+h*p3.y;
-  const e=p0.x, f=p0.y, w=window.innerWidth, height=window.innerHeight;
-  const values=[a,b*height/w,0,g/w,c*w/height,d,0,h/height,0,0,1,0,e*w,f*height,0,1];
-  stage.style.transform="matrix3d("+values.join(",")+")";
+  const a=tr.x-tl.x+g*tr.x, b=tr.y-tl.y+g*tr.y;
+  const c=bl.x-tl.x+h*bl.x, d=bl.y-tl.y+h*bl.y;
+  const e=tl.x, f=tl.y;
+  const width=window.innerWidth, height=window.innerHeight;
+  // Source coordinates are CSS pixels; destination points are viewport fractions.
+  const matrix=[
+    a, b*height/width, 0, g/width,
+    c*width/height, d, 0, h/height,
+    0, 0, 1, 0,
+    e*width, f*height, 0, 1
+  ];
+  if (!matrix.every(Number.isFinite)) return false;
+  stage.style.transformOrigin="0 0";
+  stage.style.willChange="transform";
+  stage.style.transform="matrix3d("+matrix.join(",")+")";
+  return true;
 }
 
 if (isProjectionRoute || isMasterRoute) {
@@ -2301,8 +2317,8 @@ if (isProjectionRoute || isMasterRoute) {
       const data=await callProjection({action:"read_alignment"});
       currentCalibration=data.calibration||DEFAULT_CALIBRATION;
       applyCalibration(stage,currentCalibration);
-      if(isMasterRoute) renderHandles();
-    } catch(error){showStatus("Could not load saved alignment",true);}
+    } catch(error){showStatus("Could not load saved alignment — using the default frame",true);}
+    finally { if(isMasterRoute) renderHandles(); }
   }
   function renderHandles() {
     root.querySelectorAll(".projection-corner-handle").forEach(el=>el.remove());
@@ -2310,18 +2326,32 @@ if (isProjectionRoute || isMasterRoute) {
       const handle=document.createElement("button");
       handle.type="button";handle.className="projection-corner-handle";
       handle.dataset.index=String(index);handle.dataset.label=["TL","TR","BR","BL"][index];
-      handle.style.left=(point.x*100)+"%";handle.style.top=(point.y*100)+"%";
+      handle.style.left=(point.x*100)+"vw";handle.style.top=(point.y*100)+"vh";
       handle.setAttribute("aria-label","Move "+["top-left","top-right","bottom-right","bottom-left"][index]+" projection corner");
       handle.addEventListener("pointerdown",event=>{
-        event.preventDefault();handle.setPointerCapture(event.pointerId);
+        event.preventDefault();
+        handle.setPointerCapture(event.pointerId);
+        handle.style.cursor="grabbing";
         const move=e=>{
-          const rect=root.getBoundingClientRect();
-          const next={x:Math.max(-.25,Math.min(1.25,(e.clientX-rect.left)/rect.width)),y:Math.max(-.25,Math.min(1.25,(e.clientY-rect.top)/rect.height))};
-          currentCalibration.points[index]=next;handle.style.left=(next.x*100)+"%";handle.style.top=(next.y*100)+"%";
+          const width=window.innerWidth||1, height=window.innerHeight||1;
+          const next={
+            x:Math.max(-.25,Math.min(1.25,e.clientX/width)),
+            y:Math.max(-.25,Math.min(1.25,e.clientY/height))
+          };
+          currentCalibration.points[index]=next;
+          handle.style.left=(next.x*100)+"vw";
+          handle.style.top=(next.y*100)+"vh";
           applyCalibration(stage,currentCalibration);
         };
-        const stop=()=>{handle.removeEventListener("pointermove",move);handle.removeEventListener("pointerup",stop);handle.removeEventListener("pointercancel",stop);};
-        handle.addEventListener("pointermove",move);handle.addEventListener("pointerup",stop);handle.addEventListener("pointercancel",stop);
+        const stop=()=>{
+          handle.style.cursor="grab";
+          handle.removeEventListener("pointermove",move);
+          handle.removeEventListener("pointerup",stop);
+          handle.removeEventListener("pointercancel",stop);
+        };
+        handle.addEventListener("pointermove",move);
+        handle.addEventListener("pointerup",stop);
+        handle.addEventListener("pointercancel",stop);
       });
       root.appendChild(handle);
     });
@@ -2341,6 +2371,7 @@ if (isProjectionRoute || isMasterRoute) {
   }
   preloadProfessionImages();
   loadCalibration();
+  window.addEventListener("resize",()=>applyCalibration(stage,currentCalibration));
   syncLatestProjection();
   window.setInterval(syncLatestProjection,1000);
   if(!isMasterRoute) window.setInterval(loadCalibration,4000);
