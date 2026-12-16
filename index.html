@@ -2194,8 +2194,10 @@ style.textContent = [
 "body.projection-mode{background:#000!important;color:#fff!important;overflow:hidden}",
 "body.projection-mode .app{display:none!important}",
 "#projection-root{position:fixed;inset:0;background:#000;overflow:hidden}",
-"#projection-root .projection-stage{position:absolute;left:0;top:0;width:100vw;height:100dvh;display:grid;place-items:end center;isolation:isolate;transform-origin:0 0;overflow:hidden}",
-"#projection-root .projection-person{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;opacity:0;transform:translateY(10px) scale(.995);filter:drop-shadow(0 0 14px #52dff0aa) drop-shadow(0 0 38px #16b9d455);mix-blend-mode:screen;transition:opacity 220ms ease,transform 220ms ease,filter 220ms ease}",
+"#projection-root .projection-stage{position:absolute;left:0;top:0;width:100vw;height:100dvh;isolation:isolate;overflow:visible}",
+"#projection-root .projection-artwork{position:absolute;overflow:visible;transform-origin:0 0;will-change:transform}",
+"#projection-root .projection-person{position:absolute;display:block;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;opacity:0;transform:translateY(10px) scale(.995);filter:drop-shadow(0 0 14px #52dff0aa) drop-shadow(0 0 38px #16b9d455);mix-blend-mode:screen;transition:opacity 220ms ease,transform 220ms ease,filter 220ms ease}",
+
 "#projection-root .projection-person.visible{opacity:1;transform:translateY(0) scale(1);animation:"+(reduceMotion?"none":"projectionBreath 5s ease-in-out infinite")+"}",
 "#projection-root .projection-person.leaving{opacity:0;transform:translateY(8px) scale(.99);filter:blur(5px)}",
 "#projection-root .projection-glow{position:absolute;bottom:3vh;width:min(52vw,540px);height:8vh;border-radius:50%;background:radial-gradient(ellipse,#36d8e455 0%,#16a5c522 42%,transparent 72%);filter:blur(18px);pointer-events:none;z-index:-1}",
@@ -2226,9 +2228,10 @@ async function callProjection(actionData) {
   return payload;
 }
 
-function applyCalibration(stage, calibration) {
-  // Map the four corners of the full source viewport to the four saved screen points.
-  // CSS matrix3d is column-major; the perspective terms must be in slots 4 and 8.
+function applyCalibration(artwork, calibration) {
+  // The artwork wrapper is positioned on the image's non-transparent alpha bounds.
+  // The four calibration points therefore correspond to the person's visible silhouette,
+  // not the full transparent image canvas.
   const points = calibration?.points?.length === 4 ? calibration.points : DEFAULT_CALIBRATION.points;
   const [tl,tr,br,bl] = points;
   const dx1=tr.x-br.x, dx2=bl.x-br.x, dx3=tl.x-tr.x+br.x-bl.x;
@@ -2236,42 +2239,33 @@ function applyCalibration(stage, calibration) {
   const denominator=dx1*dy2-dx2*dy1;
   let g=0,h=0;
   if (Math.abs(dx3)>1e-8 || Math.abs(dy3)>1e-8) {
-    if (Math.abs(denominator)<1e-8) {
-      stage.style.transform="none";
-      return false;
-    }
+    if (Math.abs(denominator)<1e-8) { artwork.style.transform="none"; return false; }
     g=(dx3*dy2-dx2*dy3)/denominator;
     h=(dx1*dy3-dx3*dy1)/denominator;
   }
   const a=tr.x-tl.x+g*tr.x, b=tr.y-tl.y+g*tr.y;
   const c=bl.x-tl.x+h*bl.x, d=bl.y-tl.y+h*bl.y;
   const e=tl.x, f=tl.y;
-  const width=window.innerWidth, height=window.innerHeight;
-  // Source coordinates are CSS pixels; destination points are viewport fractions.
+  const vw=window.innerWidth||1, vh=window.innerHeight||1;
+  const sw=artwork.offsetWidth||1, sh=artwork.offsetHeight||1;
   const matrix=[
-    a, b*height/width, 0, g/width,
-    c*width/height, d, 0, h/height,
+    a*vw/sw, b*vh/sw, 0, g/sw,
+    c*vw/sh, d*vh/sh, 0, h/sh,
     0, 0, 1, 0,
-    e*width, f*height, 0, 1
+    e*vw, f*vh, 0, 1
   ];
   if (!matrix.every(Number.isFinite)) return false;
-  stage.style.transformOrigin="0 0";
-  stage.style.willChange="transform";
-  stage.style.transform="matrix3d("+matrix.join(",")+")";
-
-  // The homography already maps the source viewport rectangle to the four
-  // destination handles. Do not apply a second clip-path: it gets transformed
-  // again with the stage and cuts into the profession image while dragging.
-  stage.style.clipPath="none";
-  stage.style.webkitClipPath="none";
+  artwork.style.transformOrigin="0 0";
+  artwork.style.transform="matrix3d("+matrix.join(",")+")";
   return true;
 }
 
 if (isProjectionRoute || isMasterRoute) {
   document.body.classList.add("projection-mode");
-  document.body.insertAdjacentHTML("beforeend", '<main id="projection-root" aria-label="A2C2 profession projection"><div class="projection-stage"><div class="projection-glow"></div><img class="projection-person" alt="Projected professional" /><div class="projection-status">A2C2 · Projection ready</div></div></main>');
+  document.body.insertAdjacentHTML("beforeend", '<main id="projection-root" aria-label="A2C2 profession projection"><div class="projection-stage"><div class="projection-glow"></div><div class="projection-artwork"><img class="projection-person" alt="Projected professional" /></div><div class="projection-status">A2C2 · Projection ready</div></div></main>');
   const root=document.getElementById("projection-root");
   const stage=root.querySelector(".projection-stage");
+  const artwork=root.querySelector(".projection-artwork");
   const person=root.querySelector(".projection-person");
   const status=root.querySelector(".projection-status");
   let hideStatusTimer;
@@ -2282,12 +2276,65 @@ if (isProjectionRoute || isMasterRoute) {
   const preloadedImages=new Map();
   let imageTransitionId=0,latestUpdateTime=0,latestUpdateSignature="",polling=false;
   let currentCalibration=DEFAULT_CALIBRATION;
+  let visibleBounds=null, activeCareerId=null, calibrationLoaded=false;
   function preloadProfessionImages() {
     Object.entries(CAREER_IMAGES).forEach(([careerId,asset])=>{
       const image=new Image();image.decoding="async";
       image.src=new URL("assets/professions/"+asset+".webp",PROJECTION_SITE).href;
       preloadedImages.set(careerId,image);
     });
+  }
+  function measureVisibleBounds(image) {
+    if(!image?.naturalWidth||!image?.naturalHeight)return null;
+    try {
+      const canvas=document.createElement("canvas");
+      canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+      const context=canvas.getContext("2d",{willReadFrequently:true});
+      context.drawImage(image,0,0);
+      const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
+      let minX=canvas.width,minY=canvas.height,maxX=-1,maxY=-1;
+      for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
+        if(pixels[(y*canvas.width+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+      }
+      if(maxX<minX||maxY<minY)return null;
+      const scale=Math.min((window.innerWidth||1)/canvas.width,(window.innerHeight||1)/canvas.height);
+      const renderedW=canvas.width*scale,renderedH=canvas.height*scale;
+      const offsetX=((window.innerWidth||1)-renderedW)/2;
+      const offsetY=(window.innerHeight||1)-renderedH;
+      const padX=Math.max(3,(maxX-minX+1)*scale*.018);
+      const padY=Math.max(3,(maxY-minY+1)*scale*.012);
+      return {
+        left:Math.max(0,offsetX+minX*scale-padX),
+        top:Math.max(0,offsetY+minY*scale-padY),
+        right:Math.min(window.innerWidth,offsetX+(maxX+1)*scale+padX),
+        bottom:Math.min(window.innerHeight,offsetY+(maxY+1)*scale+padY)
+      };
+    } catch(error) {
+      showStatus("Could not inspect transparent image bounds; using full image frame",true);
+      return null;
+    }
+  }
+  function setArtworkBounds(image, resetDefault=false) {
+    const bounds=measureVisibleBounds(image);
+    if(!bounds)return;
+    visibleBounds=bounds;
+    const left=bounds.left,top=bounds.top,width=Math.max(1,bounds.right-bounds.left),height=Math.max(1,bounds.bottom-bounds.top);
+    artwork.style.left=left+"px";artwork.style.top=top+"px";
+    artwork.style.width=width+"px";artwork.style.height=height+"px";
+    person.style.left=(-left)+"px";person.style.top=(-top)+"px";
+    person.style.width=(window.innerWidth||1)+"px";person.style.height=(window.innerHeight||1)+"px";
+    const isDefault=currentCalibration.points?.length!==4||currentCalibration.points.every((p,i)=>Math.abs(p.x-DEFAULT_CALIBRATION.points[i].x)<1e-6&&Math.abs(p.y-DEFAULT_CALIBRATION.points[i].y)<1e-6);
+    if(resetDefault||isDefault){
+      const pad=0;
+      currentCalibration={version:2,points:[
+        {x:(left+pad)/window.innerWidth,y:(top+pad)/window.innerHeight},
+        {x:(left+width-pad)/window.innerWidth,y:(top+pad)/window.innerHeight},
+        {x:(left+width-pad)/window.innerWidth,y:(top+height-pad)/window.innerHeight},
+        {x:(left+pad)/window.innerWidth,y:(top+height-pad)/window.innerHeight}
+      ]};
+      if(isMasterRoute)renderHandles();
+    }
+    applyCalibration(artwork,currentCalibration);
   }
   function acceptUpdate(updatedAt,signature) {
     const timestamp=Date.parse(updatedAt||"")||Date.now();
@@ -2304,11 +2351,19 @@ if (isProjectionRoute || isMasterRoute) {
     if(!acceptUpdate(updatedAt,"career|"+careerId+"|"+String(updatedAt||"")))return;
     const transitionId=++imageTransitionId,cached=preloadedImages.get(careerId);
     if(!cached){showStatus("Unknown profession received",true);return;}
-    const nextSrc=cached.src;if(person.src===nextSrc&&person.classList.contains("visible"))return;
+    activeCareerId=careerId;
+    const nextSrc=cached.src;
+    const reveal=()=>{
+      if(transitionId!==imageTransitionId)return;
+      setArtworkBounds(person,true);
+      person.classList.remove("leaving");
+      requestAnimationFrame(()=>{if(transitionId===imageTransitionId)person.classList.add("visible");});
+      showStatus("A2C2 · Projection active");
+    };
     person.classList.remove("visible","leaving");
-    const reveal=()=>{if(transitionId!==imageTransitionId)return;person.classList.remove("leaving");requestAnimationFrame(()=>{if(transitionId===imageTransitionId)person.classList.add("visible");});showStatus("A2C2 · Projection active");};
     person.onerror=()=>{if(transitionId===imageTransitionId)showStatus("Profession image could not be loaded",true);};
-    if(cached.complete&&cached.naturalWidth>0){person.src=nextSrc;reveal();}else{person.onload=reveal;person.src=nextSrc;}
+    if(cached.complete&&cached.naturalWidth>0){person.src=nextSrc;reveal();}
+    else{person.onload=reveal;person.src=nextSrc;}
   }
   async function syncLatestProjection() {
     if(polling)return;polling=true;
@@ -2322,7 +2377,8 @@ if (isProjectionRoute || isMasterRoute) {
     try {
       const data=await callProjection({action:"read_alignment"});
       currentCalibration=data.calibration||DEFAULT_CALIBRATION;
-      applyCalibration(stage,currentCalibration);
+      calibrationLoaded=true;
+      if(person.complete&&person.naturalWidth)setArtworkBounds(person,false);
     } catch(error){showStatus("Could not load saved alignment — using the default frame",true);}
     finally { if(isMasterRoute) renderHandles(); }
   }
@@ -2332,7 +2388,7 @@ if (isProjectionRoute || isMasterRoute) {
       const handle=document.createElement("button");
       handle.type="button";handle.className="projection-corner-handle";
       handle.dataset.index=String(index);handle.dataset.label=["TL","TR","BR","BL"][index];
-      handle.style.left=(point.x*100)+"vw";handle.style.top=(point.y*100)+"vh";
+      handle.style.left=(point.x*window.innerWidth)+"px";handle.style.top=(point.y*window.innerHeight)+"px";
       handle.setAttribute("aria-label","Move "+["top-left","top-right","bottom-right","bottom-left"][index]+" projection corner");
       handle.addEventListener("pointerdown",event=>{
         event.preventDefault();
@@ -2345,9 +2401,9 @@ if (isProjectionRoute || isMasterRoute) {
             y:Math.max(-.25,Math.min(1.25,e.clientY/height))
           };
           currentCalibration.points[index]=next;
-          handle.style.left=(next.x*100)+"vw";
-          handle.style.top=(next.y*100)+"vh";
-          applyCalibration(stage,currentCalibration);
+          handle.style.left=(next.x*width)+"px";
+          handle.style.top=(next.y*height)+"px";
+          applyCalibration(artwork,currentCalibration);
         };
         const stop=()=>{
           handle.style.cursor="grab";
@@ -2372,17 +2428,17 @@ if (isProjectionRoute || isMasterRoute) {
       finally{button.disabled=false;}
     });
     document.getElementById("projection-reset-alignment").addEventListener("click",()=>{
-      currentCalibration=JSON.parse(JSON.stringify(DEFAULT_CALIBRATION));applyCalibration(stage,currentCalibration);renderHandles();message.textContent="Default rectangle restored. Save to apply it to all laptops.";
+      if(person.complete&&person.naturalWidth){currentCalibration={version:2,points:[]};setArtworkBounds(person,true);}else{currentCalibration=JSON.parse(JSON.stringify(DEFAULT_CALIBRATION));}applyCalibration(artwork,currentCalibration);renderHandles();message.textContent="Person bounds restored. Save to apply it to all laptops.";
     });
   }
   preloadProfessionImages();
   loadCalibration();
-  window.addEventListener("resize",()=>applyCalibration(stage,currentCalibration));
+  window.addEventListener("resize",()=>{if(person.complete&&person.naturalWidth)setArtworkBounds(person,false);});
   syncLatestProjection();
   window.setInterval(syncLatestProjection,1000);
   if(!isMasterRoute) window.setInterval(loadCalibration,4000);
   document.addEventListener("visibilitychange",()=>{syncLatestProjection();loadCalibration();});
-  window.addEventListener("resize",()=>applyCalibration(stage,currentCalibration),{passive:true});
+  window.addEventListener("resize",()=>{if(person.complete&&person.naturalWidth)setArtworkBounds(person,false);},{passive:true});
   try {
     const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2.49.1");
     const supabaseClient=createClient(PROJECTION_URL,PROJECTION_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
