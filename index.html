@@ -2258,6 +2258,13 @@ function applyCalibration(stage, calibration) {
   stage.style.transformOrigin="0 0";
   stage.style.willChange="transform";
   stage.style.transform="matrix3d("+matrix.join(",")+")";
+
+  // Clip the visible stage to the same four calibrated corners.
+  // The clipping polygon is in viewport coordinates, so it stays aligned
+  // with the draggable handles while the image is perspective-warped.
+  const polygon=points.map(point=>(point.x*100)+"% "+(point.y*100)+"%").join(",");
+  stage.style.clipPath="polygon("+polygon+")";
+  stage.style.webkitClipPath="polygon("+polygon+")";
   return true;
 }
 
