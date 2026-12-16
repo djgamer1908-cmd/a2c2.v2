@@ -2200,7 +2200,6 @@ style.textContent = [
 
 "#projection-root .projection-person.visible{opacity:1;transform:translateY(0) scale(1);animation:"+(reduceMotion?"none":"projectionBreath 5s ease-in-out infinite")+"}",
 "#projection-root .projection-person.leaving{opacity:0;transform:translateY(8px) scale(.99);filter:blur(5px)}",
-"#projection-root .projection-glow{position:absolute;bottom:3vh;width:min(52vw,540px);height:8vh;border-radius:50%;background:radial-gradient(ellipse,#36d8e455 0%,#16a5c522 42%,transparent 72%);filter:blur(18px);pointer-events:none;z-index:-1}",
 "#projection-root .projection-status{position:absolute;left:18px;bottom:14px;font:11px/1.4 system-ui,sans-serif;letter-spacing:.12em;color:#9acbd044;text-transform:uppercase;transition:opacity .5s;z-index:20}",
 "#projection-root .projection-status.hidden{opacity:0}",
 "@keyframes projectionBreath{0%,100%{filter:drop-shadow(0 0 12px #52dff088) drop-shadow(0 0 30px #16b9d444)}50%{filter:drop-shadow(0 0 20px #52dff0cc) drop-shadow(0 0 46px #16b9d477)}}",
@@ -2262,7 +2261,7 @@ function applyCalibration(artwork, calibration) {
 
 if (isProjectionRoute || isMasterRoute) {
   document.body.classList.add("projection-mode");
-  document.body.insertAdjacentHTML("beforeend", '<main id="projection-root" aria-label="A2C2 profession projection"><div class="projection-stage"><div class="projection-glow"></div><div class="projection-artwork"><img class="projection-person" alt="Projected professional" /></div><div class="projection-status">A2C2 · Projection ready</div></div></main>');
+  document.body.insertAdjacentHTML("beforeend", '<main id="projection-root" aria-label="A2C2 profession projection"><div class="projection-stage"><div class="projection-artwork"><img class="projection-person" alt="Projected professional" /></div><div class="projection-status">A2C2 · Projection ready</div></div></main>');
   const root=document.getElementById("projection-root");
   const stage=root.querySelector(".projection-stage");
   const artwork=root.querySelector(".projection-artwork");
