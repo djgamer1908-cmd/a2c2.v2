@@ -2186,10 +2186,9 @@ const PROJECTION_SITE = "https://a2c2v2.vercel.app";
 const CAREER_IMAGES = {engineering:"engineering",technology:"technology",healthcare:"healthcare",business:"business",design:"design",teaching:"teaching",research:"research",government:"government",psychology:"psychology",innovation:"innovation"};
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DEFAULT_CALIBRATION = {version:1,points:[{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}]};
-const masterMatch = location.pathname.match(/^\/projection-master-([A-Za-z0-9]+)\/?$/);
-const isMasterRoute = !!masterMatch;
+const isMasterRoute = /^\/projection-master-pachak\/?$/.test(location.pathname);
 const isProjectionRoute = /^\/projection\/?$/.test(location.pathname);
-const masterKey = masterMatch?.[1] || "";
+let masterKey = "";
 const style = document.createElement("style");
 style.textContent = [
 "body.projection-mode{background:#000!important;color:#fff!important;overflow:hidden}",
@@ -2332,7 +2331,7 @@ if (isProjectionRoute || isMasterRoute) {
     const message=document.getElementById("projection-master-message");
     document.getElementById("projection-save-alignment").addEventListener("click",async()=>{
       const button=document.getElementById("projection-save-alignment");button.disabled=true;message.textContent="Saving to Supabase…";
-      try{await callProjection({action:"save_alignment",masterKey,calibration:currentCalibration});message.textContent="Saved! This alignment is now shared by all laptops.";}
+      try{if(!masterKey){masterKey=sessionStorage.getItem("a2c2ProjectionMasterKey")||"";}if(!masterKey){masterKey=window.prompt("Enter the existing master save code (the long code from the previous master URL):")||"";if(!masterKey)throw new Error("Master save code is required.");sessionStorage.setItem("a2c2ProjectionMasterKey",masterKey);}await callProjection({action:"save_alignment",masterKey,calibration:currentCalibration});message.textContent="Saved! This alignment is now shared by all laptops.";}
       catch(error){message.textContent=error.message||"Could not save alignment.";}
       finally{button.disabled=false;}
     });
