@@ -2355,7 +2355,7 @@ if (isProjectionRoute || isMasterRoute) {
     const nextSrc=cached.src;
     const reveal=()=>{
       if(transitionId!==imageTransitionId)return;
-      setArtworkBounds(person,true);
+      setArtworkBounds(person,false);
       person.classList.remove("leaving");
       requestAnimationFrame(()=>{if(transitionId===imageTransitionId)person.classList.add("visible");});
       showStatus("A2C2 · Projection active");
@@ -2419,7 +2419,7 @@ if (isProjectionRoute || isMasterRoute) {
     });
   }
   if(isMasterRoute) {
-    root.insertAdjacentHTML("beforeend",'<div id="projection-master-overlay"></div><section id="projection-master-controls"><strong>A2C2 · Master alignment</strong><p>Drag the four handles onto the physical corners of your scrim. Save once; every laptop will use this alignment.</p><button id="projection-save-alignment">Save alignment</button><button class="secondary" id="projection-reset-alignment">Reset</button><span id="projection-master-message">Loading saved alignment…</span></section>');
+    root.insertAdjacentHTML("beforeend",'<div id="projection-master-overlay"></div><section id="projection-master-controls"><strong>A2C2 · Master alignment</strong><p>Drag the four handles just outside the person’s head, feet and sides to set the projected silhouette. Save once; every laptop will use this alignment.</p><button id="projection-save-alignment">Save alignment</button><button class="secondary" id="projection-reset-alignment">Reset</button><span id="projection-master-message">Loading saved alignment…</span></section>');
     const message=document.getElementById("projection-master-message");
     document.getElementById("projection-save-alignment").addEventListener("click",async()=>{
       const button=document.getElementById("projection-save-alignment");button.disabled=true;message.textContent="Saving to Supabase…";
