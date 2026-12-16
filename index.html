@@ -2398,9 +2398,28 @@ if (isProjectionRoute || isMasterRoute) {
   function enqueueProjectionOperation(operation){const result=projectionQueue.then(operation,operation);projectionQueue=result.catch(()=>{});return result;}
   function publishCareer(detail){if(!detail)return Promise.resolve();return enqueueProjectionOperation(async()=>{await callProjection({action:"publish_global",careerId:detail.id,matchPercent:detail.matchPercent});});}
   async function startProjection(){
-    if(!projectionEnabled||!window.__a2c2CurrentCareer||Number(document.documentElement.dataset.stage||"1")<5)return;
+    // Publish whenever a career result is selected. Do not gate this on the
+    // screen-transition stage: the result event can fire just before the
+    // document's data-stage attribute advances, which previously skipped
+    // the publish and left every projector showing an old/empty result.
+    if(!projectionEnabled||!window.__a2c2CurrentCareer)return;
     if(projectionStartPromise)return projectionStartPromise;
-    projectionStartPromise=(async()=>{try{let handledRevision=-1;while(projectionEnabled&&Number(document.documentElement.dataset.stage||"1")>=5){const revision=projectionRevision,currentCareer=window.__a2c2CurrentCareer;if(!currentCareer)break;await publishCareer(currentCareer);handledRevision=revision;if(handledRevision===projectionRevision)break;}}catch(error){console.warn("Could not update the external career projection.",error);}})();
+    projectionStartPromise=(async()=>{
+      let handledRevision=-1;
+      try{
+        while(projectionEnabled&&window.__a2c2CurrentCareer){
+          const revision=projectionRevision;
+          const currentCareer=window.__a2c2CurrentCareer;
+          await publishCareer(currentCareer);
+          handledRevision=revision;
+          if(handledRevision===projectionRevision)break;
+        }
+      }catch(error){
+        console.error("Could not update the external career projection.",error);
+        const message=document.querySelector("#projection-message");
+        if(message)message.textContent="Projection update failed: "+(error.message||"check connection");
+      }
+    })();
     try{await projectionStartPromise;}finally{projectionStartPromise=null;}
   }
   async function resetProjection(){const message=document.querySelector("#projection-message");try{await enqueueProjectionOperation(()=>callProjection({action:"clear_global"}));if(message)message.textContent="Projection cleared.";}catch(error){if(message)message.textContent=error.message;}}
