@@ -2422,7 +2422,7 @@ if (isProjectionRoute || isMasterRoute) {
     })();
     try{await projectionStartPromise;}finally{projectionStartPromise=null;}
   }
-  async function resetProjection(){const message=document.querySelector("#projection-message");try{await enqueueProjectionOperation(()=>callProjection({action:"clear_global"}));if(message)message.textContent="Projection cleared.";}catch(error){if(message)message.textContent=error.message;}}
+  async function resetProjection(){const message=document.querySelector("#projection-message");const masterKey=window.prompt("Enter the projection master key to clear the shared display:");if(masterKey===null)return;try{await enqueueProjectionOperation(()=>callProjection({action:"clear_global",masterKey}));if(message)message.textContent="Projection cleared.";}catch(error){if(message)message.textContent=error.message;}}
   window.addEventListener("a2c2:projection-clear",()=>{window.__a2c2CurrentCareer=null;projectionRevision++;resetProjection();});
   window.addEventListener("a2c2:career-selected",event=>{window.__a2c2CurrentCareer=event.detail;projectionRevision++;if(projectionEnabled)startProjection();});
   // Publish automatically when the result card appears; the projector remains a separate browser page.
