@@ -7,6 +7,14 @@
     {
       "source": "/projection/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/projection-master-pachak",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/projection-master-pachak/",
+      "destination": "/index.html"
     }
   ]
 }
