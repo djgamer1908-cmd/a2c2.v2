@@ -2362,7 +2362,7 @@ if (isProjectionRoute || isMasterRoute) {
     };
     person.classList.remove("visible","leaving");
     person.onerror=()=>{if(transitionId===imageTransitionId)showStatus("Profession image could not be loaded",true);};
-    if(cached.complete&&cached.naturalWidth>0){person.src=nextSrc;reveal();}
+    if(person.src===nextSrc&&person.complete&&person.naturalWidth>0){reveal();}
     else{person.onload=reveal;person.src=nextSrc;}
   }
   async function syncLatestProjection() {
