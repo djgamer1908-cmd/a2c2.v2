@@ -2319,8 +2319,13 @@ if (isProjectionRoute || isMasterRoute) {
     if(!bounds)return;
     visibleBounds=bounds;
     const left=bounds.left,top=bounds.top,width=Math.max(1,bounds.right-bounds.left),height=Math.max(1,bounds.bottom-bounds.top);
-    artwork.style.left=left+"px";artwork.style.top=top+"px";
+    // Keep the transformed wrapper anchored at the viewport origin.
+    // The homography maps its local visible-bounds rectangle directly to the
+    // four handle points; retaining left/top here would add that offset twice.
+    artwork.style.left="0px";artwork.style.top="0px";
     artwork.style.width=width+"px";artwork.style.height=height+"px";
+    // Offset the full viewport-sized image inside the wrapper so its visible
+    // alpha bounds begin at the wrapper's local origin.
     person.style.left=(-left)+"px";person.style.top=(-top)+"px";
     person.style.width=(window.innerWidth||1)+"px";person.style.height=(window.innerHeight||1)+"px";
     const isDefault=currentCalibration.points?.length!==4||currentCalibration.points.every((p,i)=>Math.abs(p.x-DEFAULT_CALIBRATION.points[i].x)<1e-6&&Math.abs(p.y-DEFAULT_CALIBRATION.points[i].y)<1e-6);
