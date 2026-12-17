@@ -2425,7 +2425,7 @@ if (isProjectionRoute || isMasterRoute) {
     if(polling)return;polling=true;
     try {
       const latest=await callProjection({action:"read_global"});
-      const careerCode=latest.careerCode||latest.careerId||null;
+      const careerCode=latest.careerCode||null;
       const signature=careerCode?"career|"+careerCode+"|"+String(latest.updatedAt||""):"clear|"+String(latest.updatedAt||"");
       if(signature!==latestUpdateSignature){if(careerCode)showCareer(careerCode,latest.updatedAt);else if(acceptUpdate(latest.updatedAt,signature)){clearPerson();showStatus("Projection cleared");}}
     } catch(error){showStatus("Reconnecting to A2C2…",true);} finally{polling=false;}
@@ -2499,7 +2499,7 @@ if (isProjectionRoute || isMasterRoute) {
     const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2.49.1");
     const supabaseClient=createClient(PROJECTION_URL,PROJECTION_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
     supabaseClient.channel("a2c2-projection:public-global",{config:{private:false}})
-      .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerCode||payload.careerId,payload.updatedAt))
+      .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerCode,payload.updatedAt))
       .on("broadcast",{event:"projection_clear"},()=>syncLatestProjection())
       .subscribe(async state=>{if(state==="SUBSCRIBED"){showStatus("A2C2 · Projection connected");await syncLatestProjection();}});
   } catch(error){showStatus(error.message||"Could not connect to projection",true);}
