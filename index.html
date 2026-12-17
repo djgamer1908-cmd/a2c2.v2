@@ -2360,7 +2360,7 @@ if (isProjectionRoute || isMasterRoute) {
   }
   const professionImageUrls=new Map();
   function getProfessionImageUrl(imageKey) {
-    if(!professionImageUrls.has(imageKey)) professionImageUrls.set(imageKey,new URL("assets/professions/"+imageKey+".webp",location.href).href);
+    if(!professionImageUrls.has(imageKey)) professionImageUrls.set(imageKey,new URL("/assets/professions/"+imageKey+".webp",location.origin).href);
     return professionImageUrls.get(imageKey);
   }
   let imageTransitionId=0,latestUpdateTime=0,latestUpdateSignature="",polling=false;
