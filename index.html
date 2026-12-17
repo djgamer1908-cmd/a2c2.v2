@@ -2359,10 +2359,24 @@ if (isProjectionRoute || isMasterRoute) {
     if(!persistent) hideStatusTimer=setTimeout(()=>status.classList.add("hidden"),3500);
   }
   const professionImageUrls=new Map();
+  const professionImageCache=new Map();
   function getProfessionImageUrl(imageKey) {
     if(!professionImageUrls.has(imageKey)) professionImageUrls.set(imageKey,new URL("/assets/professions/"+imageKey+".webp",location.origin).href);
     return professionImageUrls.get(imageKey);
   }
+  // Preload all ten portraits on the projection display so switching careers
+  // is immediate, even when the selected career changes repeatedly.
+  function preloadAllProfessionImages() {
+    Object.values(CAREER_IMAGES).forEach(imageKey=>{
+      if(professionImageCache.has(imageKey))return;
+      const image=new Image();
+      image.decoding="async";
+      image.fetchPriority="low";
+      professionImageCache.set(imageKey,image);
+      image.src=getProfessionImageUrl(imageKey);
+    });
+  }
+  preloadAllProfessionImages();
   let imageTransitionId=0,latestUpdateTime=0,latestUpdateSignature="",polling=false;
   let currentCalibration=DEFAULT_CALIBRATION;
   let visibleBounds=null, activeCareerId=null, calibrationLoaded=false;
