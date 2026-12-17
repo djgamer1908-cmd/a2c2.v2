@@ -2401,11 +2401,13 @@ if (isProjectionRoute || isMasterRoute) {
     const transitionId=++imageTransitionId;person.classList.remove("visible");person.classList.add("leaving");
     setTimeout(()=>{if(transitionId!==imageTransitionId)return;person.removeAttribute("src");person.classList.remove("leaving");},reduceMotion?0:260);
   }
-  function showCareer(careerId,updatedAt) {
-    if(!acceptUpdate(updatedAt,"career|"+careerId+"|"+String(updatedAt||"")))return;
-    const transitionId=++imageTransitionId,cached=preloadedImages.get(careerId);
-    if(!cached){showStatus("Unknown profession received",true);return;}
-    activeCareerId=careerId;
+  function showCareer(careerCode,updatedAt) {
+    const imageKey=CAREER_IMAGES[careerCode];
+    if(!imageKey){showStatus("Unknown career code received: "+String(careerCode),true);return;}
+    if(!acceptUpdate(updatedAt,"career|"+careerCode+"|"+String(updatedAt||"")))return;
+    const transitionId=++imageTransitionId,cached=preloadedImages.get(imageKey);
+    if(!cached){showStatus("Portrait is not available for career code: "+careerCode,true);return;}
+    activeCareerId=careerCode;
     const nextSrc=cached.src;
     const reveal=()=>{
       if(transitionId!==imageTransitionId)return;
@@ -2423,8 +2425,9 @@ if (isProjectionRoute || isMasterRoute) {
     if(polling)return;polling=true;
     try {
       const latest=await callProjection({action:"read_global"});
-      const signature=latest.careerId?"career|"+latest.careerId+"|"+String(latest.updatedAt||""):"clear|"+String(latest.updatedAt||"");
-      if(signature!==latestUpdateSignature){if(latest.careerId)showCareer(latest.careerId,latest.updatedAt);else if(acceptUpdate(latest.updatedAt,signature)){clearPerson();showStatus("Projection cleared");}}
+      const careerCode=latest.careerCode||latest.careerId||null;
+      const signature=careerCode?"career|"+careerCode+"|"+String(latest.updatedAt||""):"clear|"+String(latest.updatedAt||"");
+      if(signature!==latestUpdateSignature){if(careerCode)showCareer(careerCode,latest.updatedAt);else if(acceptUpdate(latest.updatedAt,signature)){clearPerson();showStatus("Projection cleared");}}
     } catch(error){showStatus("Reconnecting to A2C2…",true);} finally{polling=false;}
   }
   async function loadCalibration() {
@@ -2496,7 +2499,7 @@ if (isProjectionRoute || isMasterRoute) {
     const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2.49.1");
     const supabaseClient=createClient(PROJECTION_URL,PROJECTION_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
     supabaseClient.channel("a2c2-projection:public-global",{config:{private:false}})
-      .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerId,payload.updatedAt))
+      .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerCode||payload.careerId,payload.updatedAt))
       .on("broadcast",{event:"projection_clear"},()=>syncLatestProjection())
       .subscribe(async state=>{if(state==="SUBSCRIBED"){showStatus("A2C2 · Projection connected");await syncLatestProjection();}});
   } catch(error){showStatus(error.message||"Could not connect to projection",true);}
@@ -2552,7 +2555,7 @@ if (isProjectionRoute || isMasterRoute) {
         try {
           await callProjection({
             action:"publish_global",
-            careerId:nextCareer.id,
+            careerCode:nextCareer.id,
             matchPercent:nextCareer.matchPercent
           });
           if (generation !== projectionGeneration) return;
