@@ -2566,9 +2566,14 @@ if (isProjectionRoute || isMasterRoute) {
       });
     }
     const link = panel.querySelector("#projection-display-link");
-    link.href = location.origin+"/projection";
+    const projectionUrl = location.origin+"/projection";
+    link.href = projectionUrl;
     link.hidden = false;
-    link.textContent = "Open Laptop 2 projection screen: "+link.href;
+    const projectionLinkText = "Open Laptop 2 projection screen: "+projectionUrl;
+    // This function runs from a MutationObserver watching careerDetails.
+    // Reassigning textContent on every observer pass creates another childList
+    // mutation and can loop forever, freezing the presenter page.
+    if (link.textContent !== projectionLinkText) link.textContent = projectionLinkText;
     link.onclick = (event)=>{
       if(navigator.clipboard?.writeText){
         event.preventDefault();
