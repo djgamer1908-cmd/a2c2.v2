@@ -15,20 +15,6 @@ const allowedCareers = new Set([
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: corsHeaders });
 }
-function randomHex(bytes = 32) {
-  const data = crypto.getRandomValues(new Uint8Array(bytes));
-  return Array.from(data, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-async function sha256(value: string) {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-function safeEqual(a: string, b: string) {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
 
 const url = Deno.env.get("SUPABASE_URL")!;
 const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
@@ -142,98 +128,6 @@ Deno.serve(async (req: Request) => {
       });
       await admin.removeChannel(channel);
       return json({ ok: true, persisted: true });
-    }
-
-    if (action === "create") {
-      const roomId = crypto.randomUUID();
-      const presenterToken = randomHex(32);
-      const displayToken = randomHex(32);
-      const { error } = await admin.from("projection_sessions").insert({
-        id: roomId,
-        presenter_token_hash: await sha256(presenterToken),
-        display_token_hash: await sha256(displayToken),
-        expires_at: new Date(Date.now() + 3650 * 24 * 60 * 60 * 1000).toISOString(),
-      });
-      if (error) throw error;
-      return json({ roomId, presenterToken, displayToken });
-    }
-
-    if (action === "publish") {
-      const { roomId, presenterToken, careerId, matchPercent } = body;
-      if (typeof roomId !== "string" || typeof presenterToken !== "string" ||
-          !allowedCareers.has(careerId) || !Number.isInteger(matchPercent) ||
-          matchPercent < 0 || matchPercent > 100) {
-        return json({ error: "Invalid projection event" }, 400);
-      }
-      const { data: session, error: lookupError } = await admin.from("projection_sessions")
-        .select("id,presenter_token_hash,display_token_hash,expires_at")
-        .eq("id", roomId).maybeSingle();
-      if (lookupError) throw lookupError;
-      if (!session || new Date(session.expires_at).getTime() < Date.now() ||
-          !safeEqual(session.presenter_token_hash, await sha256(presenterToken))) {
-        return json({ error: "Invalid or expired presenter session" }, 403);
-      }
-      const { error: updateError } = await admin.from("projection_sessions")
-        .update({ career_id: careerId, match_percent: matchPercent, updated_at: new Date().toISOString() })
-        .eq("id", roomId);
-      if (updateError) throw updateError;
-
-      const topic = "a2c2-projection:" + session.display_token_hash;
-      const channel = admin.channel(topic, { config: { private: true } });
-      const subscribed = await new Promise<string>((resolve) => channel.subscribe((status) => resolve(status)));
-      if (subscribed !== "SUBSCRIBED") {
-        await admin.removeChannel(channel);
-        return json({ error: "Projection channel could not be reached", persisted: true }, 503);
-      }
-      const sent = await channel.send({
-        type: "broadcast",
-        event: "career_result",
-        payload: { careerId, matchPercent, updatedAt: new Date().toISOString() },
-      });
-      await admin.removeChannel(channel);
-      return json({ ok: true, persisted: true, broadcast: sent });
-    }
-
-    if (action === "read") {
-      const { roomId, displayToken } = body;
-      if (typeof roomId !== "string" || typeof displayToken !== "string") {
-        return json({ error: "Invalid display session" }, 400);
-      }
-      const { data: session, error } = await admin.from("projection_sessions")
-        .select("id,display_token_hash,career_id,match_percent,expires_at")
-        .eq("id", roomId).maybeSingle();
-      if (error) throw error;
-      if (!session || new Date(session.expires_at).getTime() < Date.now() ||
-          !safeEqual(session.display_token_hash, await sha256(displayToken))) {
-        return json({ error: "Invalid or expired display session" }, 403);
-      }
-      return json({ careerId: session.career_id, matchPercent: session.match_percent, expiresAt: session.expires_at });
-    }
-
-    if (action === "clear") {
-      const { roomId, presenterToken } = body;
-      if (typeof roomId !== "string" || typeof presenterToken !== "string") {
-        return json({ error: "Invalid presenter session" }, 400);
-      }
-      const { data: session, error } = await admin.from("projection_sessions")
-        .select("id,presenter_token_hash,display_token_hash,expires_at")
-        .eq("id", roomId).maybeSingle();
-      if (error) throw error;
-      if (!session || new Date(session.expires_at).getTime() < Date.now() ||
-          !safeEqual(session.presenter_token_hash, await sha256(presenterToken))) {
-        return json({ error: "Invalid or expired presenter session" }, 403);
-      }
-      const { error: updateError } = await admin.from("projection_sessions")
-        .update({ career_id: null, match_percent: null, updated_at: new Date().toISOString() })
-        .eq("id", roomId);
-      if (updateError) throw updateError;
-      const channel = admin.channel("a2c2-projection:" + session.display_token_hash, { config: { private: true } });
-      const subscribed = await new Promise<string>((resolve) => channel.subscribe((status) => resolve(status)));
-      if (subscribed === "SUBSCRIBED") {
-        await channel.send({ type: "broadcast", event: "projection_clear", payload: {} });
-      }
-      await admin.removeChannel(channel);
-      return json({ ok: true });
     }
 
     return json({ error: "Unknown action" }, 400);
