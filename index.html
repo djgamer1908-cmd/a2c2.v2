@@ -2048,7 +2048,7 @@ function lowMatchExplanation(c){
  const reasons=[];
  reasons.push("Your checklist contributed "+(Number(c.checklistScore)||0).toFixed(1)+" out of 40 points"+(selectedCount?" ("+matchedCount+" of "+selectedCount+" selected items connected with this career).":"."));
  reasons.push("Your scenario answers contributed "+(Number(c.questionScore)||0).toFixed(1)+" out of 60 points ("+questionCount+" of "+(window.challengeSelections||[]).length+" choices connected with this career).");
- reasons.push("Your answers may point towards several different career groups, so no single group received a strong enough overlap to reach 60%.");
+ reasons.push("This career\u2019s underlying score is below 60% of the strongest career\u2019s score for your profile. The displayed percentage is a relative comparison, not an absolute measure of ability or readiness.");
  return reasons.join(" ")+" A score below 60% is not a measure of your ability or future success; it only shows how closely your current answers align with this career profile.";
 }
 function spinToCareer(index,firstSpin=false){
