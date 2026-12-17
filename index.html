@@ -2452,6 +2452,7 @@ if (isProjectionRoute || isMasterRoute) {
       .subscribe(async state=>{if(state==="SUBSCRIBED"){showStatus("A2C2 · Projection connected");await syncLatestProjection();}});
   } catch(error){showStatus(error.message||"Could not connect to projection",true);}
 } else {
+  try { localStorage.removeItem("a2c2ProjectionGlobalPresenter"); } catch {}
   let desiredCareer = null;
   let publishWorker = null;
   let projectionEnabled = true;
