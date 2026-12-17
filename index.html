@@ -2059,8 +2059,12 @@ function spinToCareer(index,firstSpin=false){
   rotation+=delta;
   needle.style.transform="translate(-50%,-50%) rotate("+rotation+"deg)";
   spinNote.textContent=firstSpin?"The compass is finding your strongest answer-based match…":"The compass is exploring another profession connected to your answers…";
-  spinCompletionTimer=setTimeout(()=>{
+  const completeSpin=()=>{
+   if(!spinning)return;
+   clearTimeout(spinCompletionTimer);
    spinCompletionTimer=null;
+   needle.removeEventListener("transitionend",onNeedleTransitionEnd);
+   needle.removeEventListener("transitioncancel",onNeedleTransitionCancel);
    try{
     if(!ranked[index])throw new Error("Career ranking changed before the spin completed.");
     console.info("[A2C2 projection trace] spin completed; rendering result",{index,careerId:selectedCareer.id,at:new Date().toISOString()});
@@ -2081,7 +2085,15 @@ function spinToCareer(index,firstSpin=false){
     const remaining=ranked.map((c,i)=>i).filter(i=>Number(ranked[i].score)>0&&!shownCareerIndices.includes(i));
     anotherBtn.disabled=remaining.length===0;bestBtn.disabled=false;
    }
-  },2800);
+  };
+  const onNeedleTransitionEnd=(event)=>{
+   if(event.target===needle&&event.propertyName==="transform")completeSpin();
+  };
+  const onNeedleTransitionCancel=()=>completeSpin();
+  needle.addEventListener("transitionend",onNeedleTransitionEnd);
+  needle.addEventListener("transitioncancel",onNeedleTransitionCancel);
+  const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  spinCompletionTimer=setTimeout(completeSpin,reducedMotion?100:3600);
  }catch(error){
   console.error("A2C2 spin-start error:",error);
   spinning=false;firstBtn.disabled=false;anotherBtn.disabled=false;bestBtn.disabled=false;
