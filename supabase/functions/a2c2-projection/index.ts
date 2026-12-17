@@ -96,7 +96,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "publish_global" || action === "clear_global") {
       const isClear = action === "clear_global";
-      const careerCode = body.careerCode ?? body.careerId;
+      const careerCode = body.careerCode;
       const matchPercent = body.matchPercent;
       if (!isClear && (typeof careerCode !== "string" || !allowedCareers.has(careerCode) || !Number.isInteger(matchPercent) ||
           matchPercent < 0 || matchPercent > 100)) {
