@@ -51,50 +51,64 @@ Deno.serve(async (req: Request) => {
     const globalRoomId = "a2c2a2c2-0000-4000-8000-000000000001";
     const globalTopic = "a2c2-projection:public-global";
 
-    if (action === "setup_global") {
-      const presenterToken = randomHex(32);
-      const now = new Date();
-      const { data: existing, error: lookupError } = await admin.from("projection_sessions")
-        .select("id").eq("id", globalRoomId).maybeSingle();
-      if (lookupError) throw lookupError;
-      if (existing) return json({ error: "Permanent projection is already configured on the presenter device." }, 409);
-      const { error } = await admin.from("projection_sessions").insert({
-        id: globalRoomId,
-        presenter_token_hash: await sha256(presenterToken),
-        display_token_hash: await sha256("a2c2-public-global-display-channel"),
-        career_id: null,
-        match_percent: null,
-        updated_at: now.toISOString(),
-        expires_at: new Date(now.getTime() + 3650 * 24 * 60 * 60 * 1000).toISOString(),
-      });
+    if (action === "read_alignment") {
+      const { data: session, error } = await admin.from("projection_sessions")
+        .select("calibration")
+        .eq("id", globalRoomId)
+        .maybeSingle();
       if (error) throw error;
-      return json({ ok: true, presenterToken, publicUrl: "/projection" });
+      return json({ calibration: session?.calibration ?? null });
+    }
+
+    if (action === "save_alignment") {
+      const masterKey = body?.masterKey;
+      if (typeof masterKey !== "string" || masterKey.length < 1 || masterKey.length > 512) {
+        return json({ error: "Invalid master save code" }, 401);
+      }
+      const { data: session, error: readError } = await admin.from("projection_sessions")
+        .select("presenter_token_hash")
+        .eq("id", globalRoomId)
+        .maybeSingle();
+      if (readError) throw readError;
+      if (!session?.presenter_token_hash) {
+        return json({ error: "Master alignment is not configured" }, 503);
+      }
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(masterKey));
+      const suppliedHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      if (suppliedHash !== session.presenter_token_hash) {
+        return json({ error: "Incorrect master save code" }, 401);
+      }
+      const calibration = body?.calibration;
+      const points = calibration?.points;
+      const validPoints = Array.isArray(points) && (
+        points.length === 0 ||
+        (points.length === 4 && points.every((point: any) =>
+          point && Number.isFinite(point.x) && Number.isFinite(point.y) &&
+          point.x >= -0.25 && point.x <= 1.25 && point.y >= -0.25 && point.y <= 1.25
+        ))
+      );
+      if (!calibration || typeof calibration !== "object" || !validPoints) {
+        return json({ error: "Invalid alignment calibration" }, 400);
+      }
+      const { error: saveError } = await admin.from("projection_sessions")
+        .update({ calibration, updated_at: new Date().toISOString() })
+        .eq("id", globalRoomId);
+      if (saveError) throw saveError;
+      return json({ ok: true });
     }
 
     if (action === "read_global") {
       const { data: session, error } = await admin.from("projection_sessions")
-        .select("career_id,match_percent,updated_at,expires_at")
+        .select("career_id,match_percent,expires_at")
         .eq("id", globalRoomId).maybeSingle();
       if (error) throw error;
       if (!session || new Date(session.expires_at).getTime() < Date.now()) {
         return json({ careerId: null, matchPercent: null });
       }
-      return json({ careerId: session.career_id, matchPercent: session.match_percent, updatedAt: session.updated_at });
+      return json({ careerId: session.career_id, matchPercent: session.match_percent });
     }
 
     if (action === "publish_global" || action === "clear_global") {
-      const { presenterToken } = body;
-      if (typeof presenterToken !== "string" || !/^[a-f0-9]{64}$/i.test(presenterToken)) {
-        return json({ error: "Invalid presenter session" }, 400);
-      }
-      const { data: session, error: lookupError } = await admin.from("projection_sessions")
-        .select("presenter_token_hash,expires_at")
-        .eq("id", globalRoomId).maybeSingle();
-      if (lookupError) throw lookupError;
-      if (!session || new Date(session.expires_at).getTime() < Date.now() ||
-          !safeEqual(session.presenter_token_hash, await sha256(presenterToken))) {
-        return json({ error: "Invalid or expired presenter session. Enable projection again." }, 403);
-      }
       const isClear = action === "clear_global";
       const careerId = body.careerId;
       const matchPercent = body.matchPercent;
@@ -102,14 +116,18 @@ Deno.serve(async (req: Request) => {
           matchPercent < 0 || matchPercent > 100)) {
         return json({ error: "Invalid projection event" }, 400);
       }
-      const updatedAt = new Date().toISOString();
-      const { error: updateError } = await admin.from("projection_sessions")
+      const now = new Date();
+      const { data: updatedRows, error: updateError } = await admin.from("projection_sessions")
         .update({
           career_id: isClear ? null : careerId,
           match_percent: isClear ? null : matchPercent,
-          updated_at: updatedAt,
-        }).eq("id", globalRoomId);
+          updated_at: now.toISOString(),
+          expires_at: new Date(now.getTime() + 3650 * 24 * 60 * 60 * 1000).toISOString(),
+        })
+        .eq("id", globalRoomId)
+        .select("id");
       if (updateError) throw updateError;
+      if (!updatedRows?.length) return json({ error: "Shared projection room is not initialized" }, 503);
 
       const channel = admin.channel(globalTopic, { config: { private: false } });
       const subscribed = await new Promise<string>((resolve) => channel.subscribe((status) => resolve(status)));
@@ -120,10 +138,10 @@ Deno.serve(async (req: Request) => {
       await channel.send({
         type: "broadcast",
         event: isClear ? "projection_clear" : "career_result",
-        payload: { careerId: isClear ? null : careerId, matchPercent: isClear ? null : matchPercent, updatedAt },
+        payload: isClear ? {} : { careerId, matchPercent, updatedAt: now.toISOString() },
       });
       await admin.removeChannel(channel);
-      return json({ ok: true });
+      return json({ ok: true, persisted: true });
     }
 
     if (action === "create") {
