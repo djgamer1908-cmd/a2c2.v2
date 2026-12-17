@@ -89,23 +89,23 @@ Deno.serve(async (req: Request) => {
         .eq("id", globalRoomId).maybeSingle();
       if (error) throw error;
       if (!session || new Date(session.expires_at).getTime() < Date.now()) {
-        return json({ careerId: null, matchPercent: null });
+        return json({ careerCode: null, matchPercent: null });
       }
-      return json({ careerId: session.career_id, matchPercent: session.match_percent, updatedAt: session.updated_at });
+      return json({ careerCode: session.career_id, matchPercent: session.match_percent, updatedAt: session.updated_at });
     }
 
     if (action === "publish_global" || action === "clear_global") {
       const isClear = action === "clear_global";
-      const careerId = body.careerId;
+      const careerCode = body.careerCode ?? body.careerId;
       const matchPercent = body.matchPercent;
-      if (!isClear && (!allowedCareers.has(careerId) || !Number.isInteger(matchPercent) ||
+      if (!isClear && (typeof careerCode !== "string" || !allowedCareers.has(careerCode) || !Number.isInteger(matchPercent) ||
           matchPercent < 0 || matchPercent > 100)) {
         return json({ error: "Invalid projection event" }, 400);
       }
       const now = new Date();
       const { data: updatedRows, error: updateError } = await admin.from("projection_sessions")
         .update({
-          career_id: isClear ? null : careerId,
+          career_id: isClear ? null : careerCode,
           match_percent: isClear ? null : matchPercent,
           updated_at: now.toISOString(),
           expires_at: new Date(now.getTime() + 3650 * 24 * 60 * 60 * 1000).toISOString(),
@@ -124,7 +124,7 @@ Deno.serve(async (req: Request) => {
       await channel.send({
         type: "broadcast",
         event: isClear ? "projection_clear" : "career_result",
-        payload: isClear ? {} : { careerId, matchPercent, updatedAt: now.toISOString() },
+        payload: isClear ? {} : { careerCode, matchPercent, updatedAt: now.toISOString() },
       });
       await admin.removeChannel(channel);
       return json({ ok: true, persisted: true });
