@@ -2338,30 +2338,40 @@ if (isProjectionRoute || isMasterRoute) {
   let imageTransitionId=0,latestUpdateTime=0,latestUpdateSignature="",polling=false;
   let currentCalibration=DEFAULT_CALIBRATION;
   let visibleBounds=null, activeCareerId=null, calibrationLoaded=false;
+  // Cache source-pixel alpha bounds by image URL. Viewport coordinates are recalculated
+  // on resize, but the expensive transparent-pixel scan runs only once per portrait.
+  const alphaBoundsCache=new Map();
   function measureVisibleBounds(image) {
     if(!image?.naturalWidth||!image?.naturalHeight)return null;
     try {
-      const canvas=document.createElement("canvas");
-      canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
-      const context=canvas.getContext("2d",{willReadFrequently:true});
-      context.drawImage(image,0,0);
-      const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
-      let minX=canvas.width,minY=canvas.height,maxX=-1,maxY=-1;
-      for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
-        if(pixels[(y*canvas.width+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+      const cacheKey=(image.currentSrc||image.src)+"|"+image.naturalWidth+"x"+image.naturalHeight;
+      let pixelBounds=alphaBoundsCache.get(cacheKey);
+      if(!pixelBounds) {
+        const canvas=document.createElement("canvas");
+        canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+        const context=canvas.getContext("2d",{willReadFrequently:true});
+        context.drawImage(image,0,0);
+        const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
+        let minX=canvas.width,minY=canvas.height,maxX=-1,maxY=-1;
+        for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
+          if(pixels[(y*canvas.width+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+        }
+        if(maxX<minX||maxY<minY)return null;
+        pixelBounds={minX,minY,maxX,maxY};
+        alphaBoundsCache.set(cacheKey,pixelBounds);
+        if(alphaBoundsCache.size>32)alphaBoundsCache.delete(alphaBoundsCache.keys().next().value);
       }
-      if(maxX<minX||maxY<minY)return null;
-      const scale=Math.min((window.innerWidth||1)/canvas.width,(window.innerHeight||1)/canvas.height);
-      const renderedW=canvas.width*scale,renderedH=canvas.height*scale;
+      const scale=Math.min((window.innerWidth||1)/image.naturalWidth,(window.innerHeight||1)/image.naturalHeight);
+      const renderedW=image.naturalWidth*scale,renderedH=image.naturalHeight*scale;
       const offsetX=((window.innerWidth||1)-renderedW)/2;
       const offsetY=(window.innerHeight||1)-renderedH;
-      const padX=Math.max(3,(maxX-minX+1)*scale*.018);
-      const padY=Math.max(3,(maxY-minY+1)*scale*.012);
+      const padX=Math.max(3,(pixelBounds.maxX-pixelBounds.minX+1)*scale*.018);
+      const padY=Math.max(3,(pixelBounds.maxY-pixelBounds.minY+1)*scale*.012);
       return {
-        left:Math.max(0,offsetX+minX*scale-padX),
-        top:Math.max(0,offsetY+minY*scale-padY),
-        right:Math.min(window.innerWidth,offsetX+(maxX+1)*scale+padX),
-        bottom:Math.min(window.innerHeight,offsetY+(maxY+1)*scale+padY)
+        left:Math.max(0,offsetX+pixelBounds.minX*scale-padX),
+        top:Math.max(0,offsetY+pixelBounds.minY*scale-padY),
+        right:Math.min(window.innerWidth,offsetX+(pixelBounds.maxX+1)*scale+padX),
+        bottom:Math.min(window.innerHeight,offsetY+(pixelBounds.maxY+1)*scale+padY)
       };
     } catch(error) {
       showStatus("Could not inspect transparent image bounds; using full image frame",true);
@@ -2495,10 +2505,13 @@ if (isProjectionRoute || isMasterRoute) {
   }
   loadCalibration();
   window.addEventListener("resize",()=>{if(person.complete&&person.naturalWidth)setArtworkBounds(person,false);});
+  // Realtime delivers normal updates immediately. Keep a 5-second read fallback
+  // for missed broadcasts or a temporarily disconnected channel (instead of 1-second polling).
   syncLatestProjection();
-  window.setInterval(syncLatestProjection,1000);
-  if(!isMasterRoute) window.setInterval(loadCalibration,4000);
-  document.addEventListener("visibilitychange",()=>{syncLatestProjection();loadCalibration();});
+  window.setInterval(()=>{if(document.visibilityState==="visible")syncLatestProjection();},5000);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible"){syncLatestProjection();loadCalibration();}
+  });
   window.addEventListener("resize",()=>{if(person.complete&&person.naturalWidth)setArtworkBounds(person,false);},{passive:true});
   try {
     const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2.49.1");
@@ -2506,7 +2519,14 @@ if (isProjectionRoute || isMasterRoute) {
     supabaseClient.channel("a2c2-projection:public-global",{config:{private:false}})
       .on("broadcast",{event:"career_result"},({payload})=>showCareer(payload.careerCode,payload.updatedAt))
       .on("broadcast",{event:"projection_clear"},()=>syncLatestProjection())
-      .subscribe(async state=>{if(state==="SUBSCRIBED"){showStatus("A2C2 · Projection connected");await syncLatestProjection();}});
+      .subscribe(state=>{
+        if(state==="SUBSCRIBED"){
+          showStatus("A2C2 · Projection connected");
+          syncLatestProjection();
+        } else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"||state==="CLOSED"){
+          showStatus("Realtime reconnecting; automatic fallback remains active",true);
+        }
+      });
   } catch(error){showStatus(error.message||"Could not connect to projection",true);}
 } else {
   let desiredCareer = null;
