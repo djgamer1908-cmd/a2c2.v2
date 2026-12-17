@@ -2048,7 +2048,7 @@ function spinToCareer(index,firstSpin=false){
     showCareer(index);
     if(!shownCareerIndices.includes(index))shownCareerIndices.push(index);
     firstBtn.hidden=true;anotherBtn.hidden=false;
-    const remaining=ranked.map((c,i)=>i).filter(i=>Number(c.score)>0&&!shownCareerIndices.includes(i));
+    const remaining=ranked.map((c,i)=>i).filter(i=>Number(ranked[i].score)>0&&!shownCareerIndices.includes(i));
     anotherBtn.disabled=remaining.length===0;
     anotherBtn.textContent=remaining.length?"Explore another match":"No more matching careers";
     if(!firstSpin){bestBtn.hidden=false;bestBtn.classList.remove("slide-up");void bestBtn.offsetWidth;bestBtn.classList.add("slide-up");}
@@ -2059,7 +2059,7 @@ function spinToCareer(index,firstSpin=false){
     firstBtn.hidden=false;anotherBtn.hidden=true;bestBtn.hidden=true;
    }finally{
     spinning=false;firstBtn.disabled=false;
-    const remaining=ranked.map((c,i)=>i).filter(i=>Number(c.score)>0&&!shownCareerIndices.includes(i));
+    const remaining=ranked.map((c,i)=>i).filter(i=>Number(ranked[i].score)>0&&!shownCareerIndices.includes(i));
     anotherBtn.disabled=remaining.length===0;bestBtn.disabled=false;
    }
   },5150);
