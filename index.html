@@ -1734,6 +1734,8 @@ body:has(.app #screen1.active){
  box-shadow:0 0 0 2px rgba(185,158,140,.18),0 5px 14px rgba(50,50,50,.10)!important;
 }
 .check-option input:checked+span:before{background:#806451!important;border-color:#806451!important}
+/* Keep keyboard focus visible without the teal/green frame around a selected checklist option. */
+.check-option:focus-within{outline:3px solid rgba(198,169,139,.72)!important;outline-offset:3px!important}
 .class-option input:checked+span{background:#323232!important;border-color:#806451!important;color:#f8f4f1!important}
 @media(prefers-reduced-motion:reduce){#projection-info-toggle{transition:none!important}}
 </style>
