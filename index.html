@@ -1696,7 +1696,7 @@ body:has(.app #screen1.active){
 <style id="projection-corner-dialog">
 /* Presenter projection controls: persistent compact corner dialog. */
 #projection-share{
- position:fixed!important;right:18px!important;bottom:18px!important;left:auto!important;top:auto!important;
+ position:fixed!important;left:18px!important;right:auto!important;bottom:18px!important;top:auto!important;
  z-index:10000!important;width:min(340px,calc(100vw - 36px))!important;max-height:min(70vh,420px);
  overflow:auto;padding:16px 17px!important;border:1px solid rgba(123,205,196,.38)!important;
  border-radius:16px!important;background:rgba(13,20,30,.96)!important;color:#edf4f7!important;
@@ -1727,7 +1727,7 @@ body:has(.app #screen1.active){
 #projection-info-toggle:hover{transform:translateY(-2px);box-shadow:0 8px 22px #0004!important}
 #projection-info-toggle:focus-visible{outline:3px solid #c6a98b!important;outline-offset:3px!important}
 #projection-share:not([hidden]){bottom:66px!important}
-@media(max-width:520px){#projection-info-toggle{left:12px!important;right:auto!important;bottom:12px!important}#projection-share:not([hidden]){left:12px!important;right:auto!important;bottom:58px!important}}
+@media(max-width:520px){#projection-info-toggle{left:12px!important;right:auto!important;bottom:12px!important}#projection-share{left:10px!important;right:auto!important;bottom:10px!important;width:min(320px,calc(100vw - 20px))!important;padding:13px!important}#projection-share:not([hidden]){left:12px!important;right:auto!important;bottom:58px!important}}
 /* Original dark-blue and green selected-option styling is preserved above. */
 @media(prefers-reduced-motion:reduce){#projection-info-toggle{transition:none!important}}
 </style>
@@ -2144,8 +2144,8 @@ makeChecks();
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let renderer,scene,camera,root,needle,ringA,ringB,ringC,raf=0,last=0,visible=true;
   try{
-    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:"low-power",stencil:false,depth:true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.0));
+    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power",stencil:false,depth:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
     renderer.setSize(window.innerWidth,window.innerHeight,false);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -2203,7 +2203,7 @@ makeChecks();
     const starMat=new THREE.PointsMaterial({color:0x9fc7d9,size:.018,transparent:true,opacity:.62,sizeAttenuation:true,depthWrite:false});
     scene.add(new THREE.Points(starGeo,starMat));
     const glow=new THREE.Mesh(new THREE.CircleGeometry(3.5,64),new THREE.MeshBasicMaterial({color:0x1a9c83,transparent:true,opacity:.055,depthWrite:false}));glow.position.z=-.8;root.add(glow);
-    const resize=()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.0));renderer.setSize(w,h,false)};
+    const resize=()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));renderer.setSize(w,h,false)};
     window.addEventListener("resize",resize,{passive:true});
     document.addEventListener("visibilitychange",()=>{visible=!document.hidden;const stage=Number(document.documentElement.dataset.stage||"1");if(visible&&stage<5&&!reduce&&!raf){last=0;raf=requestAnimationFrame(render)}else if((!visible||stage>=5)&&raf){cancelAnimationFrame(raf);raf=0}});
     let targetScale=window.innerWidth<850?.45:.78;
