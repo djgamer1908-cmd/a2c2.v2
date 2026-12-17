@@ -2452,39 +2452,147 @@ if (isProjectionRoute || isMasterRoute) {
       .subscribe(async state=>{if(state==="SUBSCRIBED"){showStatus("A2C2 · Projection connected");await syncLatestProjection();}});
   } catch(error){showStatus(error.message||"Could not connect to projection",true);}
 } else {
-  let projectionQueue=Promise.resolve(),projectionEnabled=true,projectionStartPromise=null,projectionRevision=0;
-  try{localStorage.removeItem("a2c2ProjectionGlobalPresenter");}catch{}
-  function enqueueProjectionOperation(operation){const result=projectionQueue.then(operation,operation);projectionQueue=result.catch(()=>{});return result;}
-  function publishCareer(detail){if(!detail)return Promise.resolve();return enqueueProjectionOperation(async()=>{await callProjection({action:"publish_global",careerId:detail.id,matchPercent:detail.matchPercent});});}
-  async function startProjection(){
-    // Publish whenever a career result is selected. Do not gate this on the
-    // screen-transition stage: the result event can fire just before the
-    // document's data-stage attribute advances, which previously skipped
-    // the publish and left every projector showing an old/empty result.
-    if(!projectionEnabled||!window.__a2c2CurrentCareer)return;
-    if(projectionStartPromise)return projectionStartPromise;
-    projectionStartPromise=(async()=>{
-      let handledRevision=-1;
-      try{
-        while(projectionEnabled&&window.__a2c2CurrentCareer){
-          const revision=projectionRevision;
-          const currentCareer=window.__a2c2CurrentCareer;
-          await publishCareer(currentCareer);
-          handledRevision=revision;
-          if(handledRevision===projectionRevision)break;
+  let presenterSession = null;
+  let desiredCareer = null;
+  let publishWorker = null;
+  let projectionEnabled = true;
+  let projectionStartPromise = null;
+  let projectionGeneration = 0;
+  try {
+    const saved = localStorage.getItem("a2c2ProjectionGlobalPresenter");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (typeof parsed?.presenterToken === "string" &&
+          /^[a-f0-9]{64}$/i.test(parsed.presenterToken)) {
+        presenterSession = parsed;
+      } else {
+        localStorage.removeItem("a2c2ProjectionGlobalPresenter");
+      }
+    }
+  } catch {
+    presenterSession = null;
+    try { localStorage.removeItem("a2c2ProjectionGlobalPresenter"); } catch {}
+  }
+  function mountProjectionControls() {
+    const details = document.getElementById("careerDetails");
+    if (!details || !details.querySelector(".career-details-scroll")) return;
+    let panel = document.getElementById("projection-share");
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "projection-share";
+      panel.setAttribute("aria-live","polite");
+      panel.innerHTML = '<strong>Scrim projection</strong><label class="projection-switch" for="projection-enabled"><span>Live projection</span><input type="checkbox" id="projection-enabled" role="switch" checked></label><p class="projection-help">Laptop 2 stays connected. This laptop sends results only after the Career Compass result card appears.</p><button type="button" class="projection-reset" id="projection-reset" hidden>Clear projection</button><a class="projection-link" id="projection-display-link" hidden target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message">Projection will connect when enabled.</p>';
+      details.querySelector(".career-details-scroll").appendChild(panel);
+      panel.querySelector("#projection-reset").addEventListener("click",resetProjection);
+      panel.querySelector("#projection-enabled").addEventListener("change",(event)=>{projectionEnabled=event.target.checked;if(projectionEnabled&&window.__a2c2CurrentCareer)startProjection();else{const message=document.querySelector("#projection-message");if(message)message.textContent="Live projection paused on Laptop 1.";}});
+    }
+    if (presenterSession) {
+      panel.querySelector("#projection-reset").hidden = false;
+      const link = panel.querySelector("#projection-display-link");
+      link.href = location.origin+"/projection";
+      link.hidden = false;
+      link.textContent = "Permanent Laptop 2 link: "+link.href;
+      link.onclick = (event)=>{if(navigator.clipboard?.writeText){event.preventDefault();navigator.clipboard.writeText(link.href).then(()=>panel.querySelector("#projection-message").textContent="Permanent link copied. Open it on Laptop 2.");}};
+    }
+  }
+  function publishCareer(detail) {
+    if (!detail || !detail.id) return Promise.resolve();
+    desiredCareer = detail;
+    if (!presenterSession || publishWorker) return publishWorker || Promise.resolve();
+    const generation = projectionGeneration;
+    publishWorker = (async()=>{
+      while (desiredCareer && presenterSession && generation === projectionGeneration) {
+        const nextCareer = desiredCareer;
+        desiredCareer = null;
+        try {
+          await callProjection({
+            action:"publish_global",
+            presenterToken:presenterSession.presenterToken,
+            careerId:nextCareer.id,
+            matchPercent:nextCareer.matchPercent
+          });
+          if (generation !== projectionGeneration) return;
+          const message = document.querySelector("#projection-message");
+          if (message) message.textContent = "Laptop 2 updated: "+nextCareer.name+".";
+        } catch(error) {
+          const message = document.querySelector("#projection-message");
+          if (message) message.textContent = error.message;
         }
-      }catch(error){
-        console.error("Could not update the external career projection.",error);
-        const message=document.querySelector("#projection-message");
-        if(message)message.textContent="Projection update failed: "+(error.message||"check connection");
+      }
+    })().finally(()=>{
+      publishWorker = null;
+      if (desiredCareer && presenterSession && generation === projectionGeneration) publishCareer(desiredCareer);
+    });
+    return publishWorker;
+  }
+  async function startProjection() {
+    if (!projectionEnabled || !window.__a2c2CurrentCareer || Number(document.documentElement.dataset.stage||"1") < 5) return;
+    if (projectionStartPromise) return projectionStartPromise;
+    projectionStartPromise = (async()=>{
+      const button = document.querySelector("#projection-start");
+      const message = document.querySelector("#projection-message");
+      if (button) { button.disabled = true; button.textContent = "Connecting…"; }
+      if (message) message.textContent = "Connecting projection automatically…";
+      try {
+        if (!presenterSession ||
+            typeof presenterSession.presenterToken !== "string" ||
+            !/^[a-f0-9]{64}$/i.test(presenterSession.presenterToken)) {
+          presenterSession = null;
+          try { localStorage.removeItem("a2c2ProjectionGlobalPresenter"); } catch {}
+          const createdSession = await callProjection({action:"setup_global"});
+          if (typeof createdSession?.presenterToken !== "string" ||
+              !/^[a-f0-9]{64}$/i.test(createdSession.presenterToken)) {
+            throw new Error("Projection setup did not return a valid presenter session. Please retry.");
+          }
+          presenterSession = createdSession;
+          localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
+        }
+        mountProjectionControls();
+        // Read the current result AFTER the async connection completes. Never publish
+        // a stale career captured before setup or while a newer result is arriving.
+        const latestCareer = window.__a2c2CurrentCareer;
+        if (projectionEnabled && latestCareer && Number(document.documentElement.dataset.stage||"1") >= 5) {
+          await publishCareer(latestCareer);
+        }
+      } catch(error) {
+        presenterSession = null;
+        if (button) { button.disabled = false; button.textContent = "Retry projection connection"; }
+        if (message) message.textContent = error.message || "Could not start projection automatically. Reload to retry.";
       }
     })();
-    try{await projectionStartPromise;}finally{projectionStartPromise=null;}
+    try { await projectionStartPromise; } finally { projectionStartPromise = null; }
   }
-  async function resetProjection(){const message=document.querySelector("#projection-message");const masterKey=window.prompt("Enter the projection master key to clear the shared display:");if(masterKey===null)return;try{await enqueueProjectionOperation(()=>callProjection({action:"clear_global",masterKey}));if(message)message.textContent="Projection cleared.";}catch(error){if(message)message.textContent=error.message;}}
-  window.addEventListener("a2c2:projection-clear",()=>{window.__a2c2CurrentCareer=null;projectionRevision++;resetProjection();});
-  window.addEventListener("a2c2:career-selected",event=>{window.__a2c2CurrentCareer=event.detail;projectionRevision++;if(projectionEnabled)startProjection();});
-  // Publish automatically when the result card appears; the projector remains a separate browser page.
+  async function resetProjection() {
+    if (!presenterSession) return;
+    const message = document.querySelector("#projection-message");
+    // Invalidate any pending publish so it cannot restore an old profession
+    // after the user explicitly clears the projection.
+    projectionGeneration++;
+    desiredCareer = null;
+    try {
+      if (publishWorker) await publishWorker;
+      await callProjection({action:"clear_global",presenterToken:presenterSession.presenterToken});
+      if (message) message.textContent = "Laptop 2 projection cleared.";
+    } catch(error) { if (message) message.textContent = error.message; }
+  }
+  window.addEventListener("a2c2:projection-clear",()=>{window.__a2c2CurrentCareer=null;if(presenterSession)resetProjection();});
+  window.addEventListener("a2c2:career-selected",(event)=>{
+    // Update the single source of truth immediately; connection/publishing may
+    // finish later, but it must always use this newest selected result.
+    window.__a2c2CurrentCareer = event.detail;
+    desiredCareer = event.detail;
+    mountProjectionControls();
+    if (projectionEnabled) {
+      if (presenterSession) publishCareer(window.__a2c2CurrentCareer);
+      else startProjection();
+    }
+  });
+  const existingDetails = document.getElementById("careerDetails");
+  if (existingDetails) {
+    const observer = new MutationObserver(()=>mountProjectionControls());
+    observer.observe(existingDetails,{childList:true,subtree:true});
+  }
+  // Laptop 1 connects only when a result card appears (stage 5 or later).
 }
 </script>
 
