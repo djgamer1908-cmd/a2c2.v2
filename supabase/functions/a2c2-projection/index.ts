@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2.49.1";
+import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -115,18 +115,18 @@ Deno.serve(async (req: Request) => {
       if (updateError) throw updateError;
       if (!updatedRows?.length) return json({ error: "Shared projection room is not initialized" }, 503);
 
+      // Send the broadcast over Supabase's HTTP endpoint. Creating a WebSocket
+      // subscription for every result added a join handshake and could leave the
+      // Edge Function waiting when the subscription status never arrived.
       const channel = admin.channel(globalTopic, { config: { private: false } });
-      const subscribed = await new Promise<string>((resolve) => channel.subscribe((status) => resolve(status)));
-      if (subscribed !== "SUBSCRIBED") {
+      try {
+        await channel.httpSend(
+          isClear ? "projection_clear" : "career_result",
+          isClear ? {} : { careerCode, matchPercent, updatedAt: now.toISOString() },
+        );
+      } finally {
         await admin.removeChannel(channel);
-        return json({ error: "Public projection channel could not be reached", persisted: true }, 503);
       }
-      await channel.send({
-        type: "broadcast",
-        event: isClear ? "projection_clear" : "career_result",
-        payload: isClear ? {} : { careerCode, matchPercent, updatedAt: now.toISOString() },
-      });
-      await admin.removeChannel(channel);
       return json({ ok: true, persisted: true });
     }
 
