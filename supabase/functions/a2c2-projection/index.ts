@@ -120,10 +120,20 @@ Deno.serve(async (req: Request) => {
       // Edge Function waiting when the subscription status never arrived.
       const channel = admin.channel(globalTopic, { config: { private: false } });
       try {
-        await channel.httpSend(
+        const broadcastResult = await channel.httpSend(
           isClear ? "projection_clear" : "career_result",
           isClear ? {} : { careerCode, matchPercent, updatedAt: now.toISOString() },
         );
+        if (!broadcastResult.success) {
+          console.error("Projection Realtime broadcast was not accepted", {
+            status: broadcastResult.status,
+            error: broadcastResult.error,
+          });
+          return json({
+            error: "Projection was saved, but Realtime delivery failed",
+            persisted: true,
+          }, 502);
+        }
       } finally {
         await admin.removeChannel(channel);
       }
