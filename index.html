@@ -8,6 +8,22 @@
 <meta name="theme-color" content="#323232"><meta name="description" content="Explore interests, strengths and possible career pathways with AI-Assisted Career Compass.">
 <title>AI - Assisted Career Compass</title>
 <script>
+/* Start downloading every profession portrait as soon as the main website opens.
+   These requests stay low-priority and never block the questionnaire or analysis. */
+(() => {
+  const assets = ["engineering","technology","healthcare","business","design","teaching","research","government","psychology","innovation"];
+  const images = window.__a2c2ProfessionImages = window.__a2c2ProfessionImages || new Map();
+  assets.forEach(name => {
+    if (images.has(name)) return;
+    const image = new Image();
+    image.decoding = "async";
+    image.fetchPriority = "low";
+    images.set(name, image);
+    image.src = new URL("assets/professions/" + name + ".webp", location.href).href;
+  });
+})();
+</script>
+<script>
 /* Prevent a previously visited landing-page section from becoming the startup position. */
 if (location.hash === "#how-it-works") {
   history.replaceState(null, "", location.pathname + location.search);
@@ -2313,17 +2329,10 @@ if (isProjectionRoute || isMasterRoute) {
     status.textContent=message;status.classList.remove("hidden");clearTimeout(hideStatusTimer);
     if(!persistent) hideStatusTimer=setTimeout(()=>status.classList.add("hidden"),3500);
   }
-  const preloadedImages=new Map();
+  const preloadedImages=window.__a2c2ProfessionImages || new Map();
   let imageTransitionId=0,latestUpdateTime=0,latestUpdateSignature="",polling=false;
   let currentCalibration=DEFAULT_CALIBRATION;
   let visibleBounds=null, activeCareerId=null, calibrationLoaded=false;
-  function preloadProfessionImages() {
-    Object.entries(CAREER_IMAGES).forEach(([careerId,asset])=>{
-      const image=new Image();image.decoding="async";
-      image.src=new URL("assets/professions/"+asset+".webp",PROJECTION_SITE).href;
-      preloadedImages.set(careerId,image);
-    });
-  }
   function measureVisibleBounds(image) {
     if(!image?.naturalWidth||!image?.naturalHeight)return null;
     try {
@@ -2476,7 +2485,6 @@ if (isProjectionRoute || isMasterRoute) {
       if(person.complete&&person.naturalWidth){currentCalibration={version:2,points:[]};setArtworkBounds(person,true);}else{currentCalibration=JSON.parse(JSON.stringify(DEFAULT_CALIBRATION));}applyCalibration(artwork,currentCalibration);renderHandles();message.textContent="Person bounds restored. Save to apply it to all laptops.";
     });
   }
-  preloadProfessionImages();
   loadCalibration();
   window.addEventListener("resize",()=>{if(person.complete&&person.naturalWidth)setArtworkBounds(person,false);});
   syncLatestProjection();
