@@ -99,13 +99,13 @@ Deno.serve(async (req: Request) => {
 
     if (action === "read_global") {
       const { data: session, error } = await admin.from("projection_sessions")
-        .select("career_id,match_percent,expires_at")
+        .select("career_id,match_percent,updated_at,expires_at")
         .eq("id", globalRoomId).maybeSingle();
       if (error) throw error;
       if (!session || new Date(session.expires_at).getTime() < Date.now()) {
         return json({ careerId: null, matchPercent: null });
       }
-      return json({ careerId: session.career_id, matchPercent: session.match_percent });
+      return json({ careerId: session.career_id, matchPercent: session.match_percent, updatedAt: session.updated_at });
     }
 
     if (action === "publish_global" || action === "clear_global") {
