@@ -1715,6 +1715,28 @@ body:has(.app #screen1.active){
 @media(max-width:520px){#projection-share{right:10px!important;bottom:10px!important;width:min(320px,calc(100vw - 20px))!important;padding:13px!important}}
 @media(prefers-reduced-motion:reduce){#projection-share .projection-reset{transition:none!important}#projection-share .projection-reset:hover{transform:none}}
 </style>
+<style id="projection-info-and-option-state">
+#projection-share[hidden]{display:none!important}
+#projection-info-toggle{
+ position:fixed!important;right:18px!important;bottom:18px!important;z-index:10001!important;
+ width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;
+ border:1px solid #c6a98b!important;background:#323232!important;color:#f8f4f1!important;
+ font:700 18px/1 system-ui,sans-serif!important;cursor:pointer!important;
+ box-shadow:0 5px 18px #0003!important;transition:transform .2s ease,box-shadow .2s ease!important;
+}
+#projection-info-toggle:hover{transform:translateY(-2px);box-shadow:0 8px 22px #0004!important}
+#projection-info-toggle:focus-visible{outline:3px solid #c6a98b!important;outline-offset:3px!important}
+#projection-share:not([hidden]){bottom:66px!important}
+@media(max-width:520px){#projection-info-toggle{right:12px!important;bottom:12px!important}#projection-share:not([hidden]){right:12px!important;bottom:58px!important}}
+/* Selected checklist/class choices use the site's neutral warm accent, never green. */
+.check-option input:checked+span{
+ background:#eee4dd!important;border-color:#b99e8c!important;color:#5d4537!important;
+ box-shadow:0 0 0 2px rgba(185,158,140,.18),0 5px 14px rgba(50,50,50,.10)!important;
+}
+.check-option input:checked+span:before{background:#806451!important;border-color:#806451!important}
+.class-option input:checked+span{background:#323232!important;border-color:#806451!important;color:#f8f4f1!important}
+@media(prefers-reduced-motion:reduce){#projection-info-toggle{transition:none!important}}
+</style>
 </head>
 <body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="ambient-motion" aria-hidden="true"><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i></div><div class="app">
 <div class="journey-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="journey-progress-fill" id="journeyProgressFill"></div></div><header class="topbar"><div class="brand"><div class="brand-mark">✳</div><div>AI - Assisted Career Compass</div></div><div class="step-label" id="stepLabel">Welcome · 01 / 05</div></header>
@@ -2567,7 +2589,23 @@ if (isProjectionRoute || isMasterRoute) {
       panel.id = "projection-share";
       panel.setAttribute("aria-live","polite");
       panel.innerHTML = '<strong>Scrim projection</strong><label class="projection-switch" for="projection-enabled"><span>Live projection</span><input type="checkbox" id="projection-enabled" role="switch" checked></label><p class="projection-help">The projector updates automatically whenever this Career Compass displays a result.</p><button type="button" class="projection-reset" id="projection-reset">Clear projection</button><a class="projection-link" id="projection-display-link" target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message">Live projection is ready.</p>';
+      panel.hidden = true;
       document.body.appendChild(panel);
+      const infoButton = document.createElement("button");
+      infoButton.type = "button";
+      infoButton.id = "projection-info-toggle";
+      infoButton.className = "projection-info-toggle";
+      infoButton.textContent = "i";
+      infoButton.setAttribute("aria-label","Open Scrim projection settings");
+      infoButton.setAttribute("aria-controls","projection-share");
+      infoButton.setAttribute("aria-expanded","false");
+      infoButton.addEventListener("click",()=>{
+        const opening = panel.hidden;
+        panel.hidden = !opening;
+        infoButton.setAttribute("aria-expanded",String(opening));
+        infoButton.setAttribute("aria-label",opening?"Close Scrim projection settings":"Open Scrim projection settings");
+      });
+      document.body.appendChild(infoButton);
       panel.querySelector("#projection-reset").addEventListener("click",resetProjection);
       panel.querySelector("#projection-enabled").addEventListener("change",(event)=>{
         projectionEnabled=event.target.checked;
