@@ -8,22 +8,6 @@
 <meta name="theme-color" content="#323232"><meta name="description" content="Explore interests, strengths and possible career pathways with AI-Assisted Career Compass.">
 <title>AI - Assisted Career Compass</title>
 <script>
-/* Start downloading every profession portrait as soon as the main website opens.
-   These requests stay low-priority and never block the questionnaire or analysis. */
-(() => {
-  const assets = ["engineering","technology","healthcare","business","design","teaching","research","government","psychology","innovation"];
-  const images = window.__a2c2ProfessionImages = window.__a2c2ProfessionImages || new Map();
-  assets.forEach(name => {
-    if (images.has(name)) return;
-    const image = new Image();
-    image.decoding = "async";
-    image.fetchPriority = "low";
-    images.set(name, image);
-    image.src = new URL("assets/professions/" + name + ".webp", location.href).href;
-  });
-})();
-</script>
-<script>
 /* Prevent a previously visited landing-page section from becoming the startup position. */
 if (location.hash === "#how-it-works") {
   history.replaceState(null, "", location.pathname + location.search);
@@ -1690,6 +1674,17 @@ body:has(.app #screen1.active){
 .app:has(#screen5.active) .pathway-note{margin:10px 0 0;font-size:11px;line-height:1.4;color:#9eabba}
 @media(max-width:520px){.app:has(#screen5.active) .pathway-option-grid{grid-template-columns:1fr 1fr;gap:6px}.app:has(#screen5.active) .pathway-option{font-size:11px;padding:7px}}
 </style>
+<style id="career-score-breakdown">
+.score-breakdown{margin:16px 0;padding:15px;border:1px solid #3b4658;border-radius:14px;background:#182231}
+.score-breakdown h4{margin:0 0 6px;color:#e5c995}
+.score-breakdown-intro{margin:0 0 12px;color:#aeb9c7;font-size:11px;line-height:1.45}
+.score-breakdown-row{margin:11px 0}
+.score-breakdown-heading{display:flex;justify-content:space-between;gap:12px;color:#e6edf4;font-size:12px}
+.score-breakdown-heading span{color:#e5c995;font-weight:800}
+.score-breakdown-track{height:6px;margin:6px 0 4px;border-radius:99px;background:#344153;overflow:hidden}
+.score-breakdown-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#368f83,#c6a98b)}
+.score-breakdown-row small{color:#9eabba;font-size:10px}
+</style>
 </head>
 <body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="ambient-motion" aria-hidden="true"><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i></div><div class="app">
 <div class="journey-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="journey-progress-fill" id="journeyProgressFill"></div></div><header class="topbar"><div class="brand"><div class="brand-mark">✳</div><div>AI - Assisted Career Compass</div></div><div class="step-label" id="stepLabel">Welcome · 01 / 05</div></header>
@@ -1723,7 +1718,7 @@ body:has(.app #screen1.active){
     </div>
     <div class="feature-grid">
       <article class="feature-card"><div class="feature-icon">⌖</div><span class="feature-index">01 / DISCOVER</span><h3>Understand yourself</h3><p>Reflect on the interests, strengths, subjects and work styles that make you who you are.</p><div class="feature-line"></div></article>
-      <article class="feature-card"><div class="feature-icon">✳</div><span class="feature-index">02 / EXPLORE</span><h3>Challenge your thinking</h3><p>Try five quick brain-spark questions designed around your profile. No pressure, just curiosity.</p><div class="feature-line"></div></article>
+      <article class="feature-card"><div class="feature-icon">✳</div><span class="feature-index">02 / EXPLORE</span><h3>Challenge your thinking</h3><p>Try four quick brain-spark questions designed around your profile. No pressure, just curiosity.</p><div class="feature-line"></div></article>
       <article class="feature-card"><div class="feature-icon">↗</div><span class="feature-index">03 / NAVIGATE</span><h3>Find possible paths</h3><p>Explore career matches, understand why they connect with you and see possible education pathways.</p><div class="feature-line"></div></article>
     </div>
   </section>
@@ -1742,7 +1737,7 @@ body:has(.app #screen1.active){
 </div><div class="toast" id="questionError"></div><div class="actions"><button class="back-link" onclick="goTo(2)">← Back</button><button class="btn primary" onclick="showResults()">Show me my possibilities →</button></div></div></section>
 <section class="screen" id="screen4"><div class="question-wrap"><div class="question-head"><div class="eyebrow">Brain spark challenge · 03</div><h1>Let’s put your thinking to the test.</h1><p>Four short scenarios exploring priorities, teamwork, investigation and decision-making. Have fun — this is for exploration, not an exam.</p></div><div id="challengeQuestions" class="question-grid"></div><div class="toast" id="challengeError"></div><div id="challengeFeedback" aria-live="polite"></div><div class="actions challenge-actions"><button class="back-link" onclick="goTo(3)">← Edit my profile</button><div class="challenge-continue" id="challengeContinueRow" hidden><button class="btn primary" onclick="beginAnalysis()">Reveal My Future →</button></div></div></div></section>
 <section class="screen" id="screen6"><div class="analysis-screen"><div class="analysis-animation" role="img" aria-label="Animated holographic career compass"><div class="analysis-orbit orbit-three"></div><div class="analysis-orbit orbit-two"></div><div class="analysis-orbit"></div><div class="analysis-scan"></div><span class="analysis-particle p1"></span><span class="analysis-particle p2"></span><span class="analysis-particle p3"></span><span class="analysis-particle p4"></span><div class="analysis-core"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 40 27 59 32 40 37 32 59 24 37 5 32 24 27Z" fill="#368f83"/><path d="M32 5 32 59 24 37 5 32 24 27Z" fill="#c6a98b"/><circle cx="32" cy="32" r="5" fill="#fff"/></svg></div></div><h1 class="analysis-title">Analysing Your Future Career</h1><p class="analysis-subtitle">Connecting your interests · strengths · possibilities</p><div class="analysis-status">Mapping your direction</div></div></section>
-<section class="screen" id="screen5"><div class="eyebrow">Your career compass</div><h1 class="display" style="font-size:clamp(38.08px,4.48vw,53.76px);margin-bottom:10px">Explore your <em>possibilities.</em></h1><p class="lead" style="font-size:15.68px;margin:0 0 24px">Hi <strong id="greetingName">there</strong> — spin the compass to explore careers matched to your selections.</p><div class="results-layout"><div class="wheel-panel"><div class="panel-kicker">Your direction finder</div><h2 class="panel-title">Career compass</h2><p class="panel-sub">The wheel ranks career paths using your profile selections and five scenario responses. Spin to reveal one.</p><div class="wheel-area"><div class="wheel" id="careerWheel" aria-label="Career compass wheel"><img class="wheel-art" src="assets/Wheel.png" alt="Career compass wheel" draggable="false"><div class="wheel-labels" id="wheelLabels" aria-hidden="true"></div></div><img class="compass-needle" src="assets/Needle.png" alt="" aria-hidden="true" draggable="false"></div><div class="spin-row"><button class="btn primary" id="spinButton" onclick="spinWheel()">Spin the compass</button><button class="btn secondary" id="anotherButton" onclick="spinAnotherCareer()" hidden>Explore another match</button><button class="btn secondary" id="bestMatchButton" onclick="showBestMatch()" hidden>Show best match</button></div><p class="spin-note" id="spinNote">Your matches combine your profile selections and five scenario choices.</p></div><div class="detail-panel" id="careerDetails" style="display:none"><div class="career-empty"><div><strong>Your career details will appear here.</strong>Spin the compass to reveal your match.</div></div></div></div><div class="actions"><button class="back-link" onclick="goTo(4)">← Back to challenge</button><button class="btn secondary" onclick="restart()">Start over ↺</button></div></section>
+<section class="screen" id="screen5"><div class="eyebrow">Your career compass</div><h1 class="display" style="font-size:clamp(38.08px,4.48vw,53.76px);margin-bottom:10px">Explore your <em>possibilities.</em></h1><p class="lead" style="font-size:15.68px;margin:0 0 24px">Hi <strong id="greetingName">there</strong> — spin the compass to explore careers matched to your selections.</p><div class="results-layout"><div class="wheel-panel"><div class="panel-kicker">Your direction finder</div><h2 class="panel-title">Career compass</h2><p class="panel-sub">The wheel ranks career paths using your profile selections and four scenario responses. Spin to reveal one.</p><div class="wheel-area"><div class="wheel" id="careerWheel" aria-label="Career compass wheel"><img class="wheel-art" src="assets/Wheel.png" alt="Career compass wheel" draggable="false"><div class="wheel-labels" id="wheelLabels" aria-hidden="true"></div></div><img class="compass-needle" src="assets/Needle.png" alt="" aria-hidden="true" draggable="false"></div><div class="spin-row"><button class="btn primary" id="spinButton" onclick="spinWheel()">Spin the compass</button><button class="btn secondary" id="anotherButton" onclick="spinAnotherCareer()" hidden>Explore another match</button><button class="btn secondary" id="bestMatchButton" onclick="showBestMatch()" hidden>Show best match</button></div><p class="spin-note" id="spinNote">Your matches combine your profile selections and four scenario choices.</p></div><div class="detail-panel" id="careerDetails" style="display:none"><div class="career-empty"><div><strong>Your career details will appear here.</strong>Spin the compass to reveal your match.</div></div></div></div><div class="actions"><button class="back-link" onclick="goTo(4)">← Back to challenge</button><button class="btn secondary" onclick="restart()">Start over ↺</button></div></section>
 </main><footer class="footer">Career Compass · A starting point for exploration, not a final decision.<p class="footer-disclaimer">This is an exploratory match, not an aptitude test or a prediction of success. A career can be right for you even if it is not highly ranked. Course names, eligibility and entrance requirements can change; confirm details with official institutions and a qualified school counsellor before making decisions.</p></footer><div class="made-by">Made by : Deena</div></div>
 <script>
 const options={
@@ -1889,7 +1884,7 @@ async function showResults(){
  if(over){error.textContent="Please stay within the selection limits shown on each checklist.";return;}
  error.textContent="";ranked=scoreProfile();shownCareerIndices=[];document.getElementById("greetingName").textContent=student.name;buildWheel();renderChallenge();await goTo(4);
 }
-const SCORE_WEIGHTS={interest:15,strength:20,subject:15,workstyle:15,scenario:35};
+const SCORE_WEIGHTS={interest:9.23,strength:12.31,subject:9.23,workstyle:9.23,scenario:60};
 // Keep secondary relevance selective and consistent across primary career choices.
 const SCENARIO_SECONDARY={
  engineering:["technology","innovation","research"],
@@ -1922,7 +1917,7 @@ function scoreProfile(){
    dimensionScores[key]=selected.length?SCORE_WEIGHTS[key]*matched/selected.length:0;
   });
   const answers=window.challengeSelections||[];
-  const scenarioScore=answers.reduce((sum,a)=>sum+scenarioRelevance(a.o.primaryCareer||a.o.careers?.[0],c.id)*(SCORE_WEIGHTS.scenario/4),0);
+  const scenarioScore=answers.length?answers.reduce((sum,a)=>sum+scenarioRelevance(a.o.primaryCareer||a.o.careers?.[0],c.id)*(SCORE_WEIGHTS.scenario/answers.length),0):0;
   const checklistScore=Object.values(dimensionScores).reduce((a,b)=>a+b,0);
   const score=checklistScore+scenarioScore;
   return {...c,dimensionScores,checklistScore,questionScore:scenarioScore,score,matchPercent:0};
@@ -1989,7 +1984,7 @@ function checkChallenge(){
  document.getElementById("challengeError").textContent="";document.getElementById("challengeContinueRow").hidden=false;buildWheel();
 }
 function buildWheel(){const wheel=document.getElementById("careerWheel"),labels=document.getElementById("wheelLabels"),layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails"),needle=document.querySelector(".compass-needle");layout.classList.remove("revealed");details.style.display="none";document.getElementById("anotherButton").hidden=true;document.getElementById("bestMatchButton").hidden=true;document.getElementById("spinButton").hidden=false;wheel.style.transition="none";wheel.style.transform="none";needle.style.transition="none";needle.style.transform="translate(-50%,-50%) rotate(0deg)";void needle.offsetWidth;needle.style.transition="transform 2.8s cubic-bezier(.12,.72,.18,1)";rotation=0;const slice=360/careers.length;labels.innerHTML=careers.map((career,i)=>{const angle=(i*slice+slice/2)*Math.PI/180;const x=50+34*Math.sin(angle),y=50-34*Math.cos(angle);return '<span class="wheel-label" style="left:'+x+'%;top:'+y+'%">'+career.short+'</span>';}).join("")}
-function showCareer(index){console.info("[A2C2 projection trace] showCareer entered",{index,rankedCount:ranked.length,at:new Date().toISOString()});if(!ranked.length)return;currentCareer=(index+ranked.length)%ranked.length;const c=ranked[currentCareer],match=c.matchPercent||0,tiedCareers=ranked.filter(item=>Math.abs(item.score-c.score)<1e-9),tieNote=tiedCareers.length>1?'<div class="joint-match-note" role="status"><strong>Joint match</strong><span>Your answers connect equally with '+tiedCareers.filter(item=>item.id!==c.id).map(item=>item.name).join(', ')+'. Explore each path before deciding.</span></div>':'';const layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails"),wheel=document.getElementById("careerWheel");layout.classList.add("revealed");details.style.display="flex";const slice=360/careers.length,selectedSlot=careers.findIndex(item=>item.id===c.id),colors=["#c7ced2","#aeb9bf","#d8dddf","#b9c3c7","#d0d6d8","#a6b3b9","#dce0e1","#b4c0c4","#cbd2d4","#aebbc0"];wheel.style.setProperty("--sector-gradient","conic-gradient("+careers.map((item,i)=>colors[i%colors.length]+" "+(i*slice)+"deg "+((i+1)*slice)+"deg").join(",")+")");details.innerHTML='<div class="career-details-scroll"><div class="career-heading"><div class="career-title-row"><div class="career-title-copy"><div class="panel-kicker">Career path '+String(currentCareer+1).padStart(2,"0")+'</div><h2>'+c.name+'</h2><div class="match-meter" role="img" aria-label="Career compatibility: '+match+' percent"><div class="match-meter-top"><span class="match-meter-label">RELATIVE COMPATIBILITY</span><strong class="match-meter-value">'+match+'%</strong></div><div class="match-track"><div class="match-track-fill" style="width:'+match+'%"></div></div><div class="match-meter-note">100% represents your strongest match among the 10 career paths, not a probability of success.</div></div>'+tieNote+'</div></div></div><p class="career-desc">'+c.desc+'</p><div class="detail-section"><h4>Future scope</h4><p>'+c.scope+'</p></div><div class="detail-section"><h4>Indian education pathway</h4><div class="pathway">'+pathway(c)+'</div></div><div class="detail-section"><h4>Why it appeared for you</h4><p>'+explain(c)+'</p></div>'+(match<60?'<div class="detail-section low-match-explanation"><h4>Why is my match score below 60%?</h4><p>'+lowMatchExplanation(c)+'</p></div>':'')+'</div>';const projectionRenderToken=(window.__a2c2ProjectionRenderToken||0)+1;window.__a2c2ProjectionRenderToken=projectionRenderToken;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(window.__a2c2ProjectionRenderToken!==projectionRenderToken)return;const detail={id:c.id,matchPercent:match,name:c.name};console.info("[A2C2 projection trace] dispatching career-selected",detail);window.dispatchEvent(new CustomEvent("a2c2:career-selected",{detail}));}));}
+function showCareer(index){console.info("[A2C2 projection trace] showCareer entered",{index,rankedCount:ranked.length,at:new Date().toISOString()});if(!ranked.length)return;currentCareer=(index+ranked.length)%ranked.length;const c=ranked[currentCareer],match=c.matchPercent||0,tiedCareers=ranked.filter(item=>Math.abs(item.score-c.score)<1e-9),tieNote=tiedCareers.length>1?'<div class="joint-match-note" role="status"><strong>Joint match</strong><span>Your answers connect equally with '+tiedCareers.filter(item=>item.id!==c.id).map(item=>item.name).join(', ')+'. Explore each path before deciding.</span></div>':'';const layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails"),wheel=document.getElementById("careerWheel");layout.classList.add("revealed");details.style.display="flex";const slice=360/careers.length,selectedSlot=careers.findIndex(item=>item.id===c.id),colors=["#c7ced2","#aeb9bf","#d8dddf","#b9c3c7","#d0d6d8","#a6b3b9","#dce0e1","#b4c0c4","#cbd2d4","#aebbc0"];wheel.style.setProperty("--sector-gradient","conic-gradient("+careers.map((item,i)=>colors[i%colors.length]+" "+(i*slice)+"deg "+((i+1)*slice)+"deg").join(",")+")");details.innerHTML='<div class="career-details-scroll"><div class="career-heading"><div class="career-title-row"><div class="career-title-copy"><div class="panel-kicker">Career path '+String(currentCareer+1).padStart(2,"0")+'</div><h2>'+c.name+'</h2><div class="match-meter" role="img" aria-label="Career compatibility: '+match+' percent"><div class="match-meter-top"><span class="match-meter-label">RELATIVE COMPATIBILITY</span><strong class="match-meter-value">'+match+'%</strong></div><div class="match-track"><div class="match-track-fill" style="width:'+match+'%"></div></div><div class="match-meter-note">100% represents your strongest match among the 10 career paths, not a probability of success.</div></div>'+tieNote+'</div></div></div>'+scoreBreakdown(c)+'<p class="career-desc">'+c.desc+'</p><div class="detail-section"><h4>Future scope</h4><p>'+c.scope+'</p></div><div class="detail-section"><h4>Indian education pathway</h4><div class="pathway">'+pathway(c)+'</div></div><div class="detail-section"><h4>Why it appeared for you</h4><p>'+explain(c)+'</p></div>'+(match<60?'<div class="detail-section low-match-explanation"><h4>Why is my match score below 60%?</h4><p>'+lowMatchExplanation(c)+'</p></div>':'')+'</div>';const projectionRenderToken=(window.__a2c2ProjectionRenderToken||0)+1;window.__a2c2ProjectionRenderToken=projectionRenderToken;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(window.__a2c2ProjectionRenderToken!==projectionRenderToken)return;const detail={id:c.id,matchPercent:match,name:c.name};console.info("[A2C2 projection trace] dispatching career-selected",detail);window.dispatchEvent(new CustomEvent("a2c2:career-selected",{detail}));}));}
 function pathway(c){
  const grade=student.grade;
  const after10={
@@ -2032,14 +2027,27 @@ function explain(c){
  if(choices.length)parts.push("Scenario choices: "+choices.join("; "));
  return parts.length?parts.join(". ")+".":"This career is included as an additional path to explore; your current selections did not strongly overlap with its profile.";
 }
+function scoreBreakdown(c){
+ const dimensions=[["Interests","interest"],["Strengths","strength"],["Subjects","subject"],["Work style","workstyle"]];
+ const rows=dimensions.map(([label,key])=>{
+  const maximum=SCORE_WEIGHTS[key],earned=Number(c.dimensionScores?.[key])||0;
+  const percent=maximum?Math.round(Math.max(0,Math.min(100,earned/maximum*100))):0;
+  return '<div class="score-breakdown-row"><div class="score-breakdown-heading"><strong>'+label+'</strong><span>'+percent+'%</span></div><div class="score-breakdown-track"><span style="width:'+percent+'%"></span></div><small>'+earned.toFixed(1)+' / '+maximum.toFixed(2)+' checklist points</small></div>';
+ });
+ const maximum=SCORE_WEIGHTS.scenario,earned=Number(c.questionScore)||0;
+ const percent=Math.round(Math.max(0,Math.min(100,earned/maximum*100)));
+ const connected=(window.challengeSelections||[]).filter(answer=>scenarioRelevance(answer.o.primaryCareer||answer.o.careers?.[0],c.id)>0).length;
+ rows.push('<div class="score-breakdown-row"><div class="score-breakdown-heading"><strong>Scenario answers</strong><span>'+percent+'%</span></div><div class="score-breakdown-track"><span style="width:'+percent+'%"></span></div><small>'+earned.toFixed(1)+' / '+maximum+' scenario points · '+connected+' of '+(window.challengeSelections||[]).length+' answers connected</small></div>');
+ return '<div class="detail-section score-breakdown"><h4>What shaped this match</h4><p class="score-breakdown-intro">Checklist selections contribute 40% and your four scenario answers contribute 60% of the underlying score.</p>'+rows.join("")+'</div>';
+}
 function lowMatchExplanation(c){
  const selectedDimensions=["interest","strength","subject","workstyle"].filter(key=>(student[key]||[]).length);
  const selectedCount=selectedDimensions.reduce((sum,key)=>sum+student[key].length,0);
  const matchedCount=selectedDimensions.reduce((sum,key)=>sum+student[key].filter(value=>(careerAffinity[key][value]||[]).includes(c.id)).length,0);
  const questionCount=(window.challengeSelections||[]).filter(answer=>answer.o.careers.includes(c.id)).length;
  const reasons=[];
- reasons.push("Your checklist contributed "+Math.round(c.checklistScore||0)+" out of 65 points"+(selectedCount?" ("+matchedCount+" of "+selectedCount+" selected items connected with this career).":"."));
- reasons.push("Your scenario answers contributed "+Math.round(c.questionScore||0)+" out of 35 points ("+questionCount+" of 4 choices supported this career).");
+ reasons.push("Your checklist contributed "+(Number(c.checklistScore)||0).toFixed(1)+" out of 40 points"+(selectedCount?" ("+matchedCount+" of "+selectedCount+" selected items connected with this career).":"."));
+ reasons.push("Your scenario answers contributed "+(Number(c.questionScore)||0).toFixed(1)+" out of 60 points ("+questionCount+" of "+(window.challengeSelections||[]).length+" choices connected with this career).");
  reasons.push("Your answers may point towards several different career groups, so no single group received a strong enough overlap to reach 60%.");
  return reasons.join(" ")+" A score below 60% is not a measure of your ability or future success; it only shows how closely your current answers align with this career profile.";
 }
@@ -2126,10 +2134,14 @@ makeChecks();
 </script>
 
 <script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.module.js";
-(() => {
+(async () => {
+  const route=location.pathname.replace(/\/+$/,"")||"/";
+  if(route==="/projection"||route==="/projection-master-pachak")return;
   const canvas=document.getElementById("compassCanvas");
   if(!canvas)return;
+  let THREE;
+  try { THREE=await import("https://cdn.jsdelivr.net/npm/three@0.143.0/build/three.module.js"); }
+  catch(error) { console.warn("Orbital compass library unavailable; keeping the interface usable.",error); canvas.style.display="none"; return; }
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let renderer,scene,camera,root,needle,ringA,ringB,ringC,raf=0,last=0,visible=true;
   try{
@@ -2346,7 +2358,11 @@ if (isProjectionRoute || isMasterRoute) {
     status.textContent=message;status.classList.remove("hidden");clearTimeout(hideStatusTimer);
     if(!persistent) hideStatusTimer=setTimeout(()=>status.classList.add("hidden"),3500);
   }
-  const preloadedImages=window.__a2c2ProfessionImages || new Map();
+  const professionImageUrls=new Map();
+  function getProfessionImageUrl(imageKey) {
+    if(!professionImageUrls.has(imageKey)) professionImageUrls.set(imageKey,new URL("assets/professions/"+imageKey+".webp",location.href).href);
+    return professionImageUrls.get(imageKey);
+  }
   let imageTransitionId=0,latestUpdateTime=0,latestUpdateSignature="",polling=false;
   let currentCalibration=DEFAULT_CALIBRATION;
   let visibleBounds=null, activeCareerId=null, calibrationLoaded=false;
@@ -2432,10 +2448,9 @@ if (isProjectionRoute || isMasterRoute) {
     const imageKey=CAREER_IMAGES[careerCode];
     if(!imageKey){showStatus("Unknown career code received: "+String(careerCode),true);return;}
     if(!acceptUpdate(updatedAt,"career|"+careerCode+"|"+String(updatedAt||"")))return;
-    const transitionId=++imageTransitionId,cached=preloadedImages.get(imageKey);
-    if(!cached){showStatus("Portrait is not available for career code: "+careerCode,true);return;}
+    const transitionId=++imageTransitionId,nextSrc=getProfessionImageUrl(imageKey);
+    if(!nextSrc){showStatus("Portrait is not available for career code: "+careerCode,true);return;}
     activeCareerId=careerCode;
-    const nextSrc=cached.src;
     const reveal=()=>{
       if(transitionId!==imageTransitionId)return;
       setArtworkBounds(person,false);
