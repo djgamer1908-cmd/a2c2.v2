@@ -2562,5 +2562,17 @@ if (isProjectionRoute || isMasterRoute) {
 }
 </script>
 
+<style>
+/* Keep the main career result panel visible when it is revealed after the compass spin.
+   Scroll-reveal observers can otherwise leave this initially hidden panel at opacity:0. */
+#screen5 .results-layout.revealed .detail-panel,
+#screen5 .results-layout.revealed .detail-panel.a2c2-reveal,
+#screen5 .results-layout.revealed .detail-panel .a2c2-reveal {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  filter: none !important;
+}
+</style>
 </body></html>
 
