@@ -1692,16 +1692,28 @@ body:has(.app #screen1.active){
 .app:has(#screen5.active) .pathway-note{margin:10px 0 0;font-size:11px;line-height:1.4;color:#9eabba}
 @media(max-width:520px){.app:has(#screen5.active) .pathway-option-grid{grid-template-columns:1fr 1fr;gap:6px}.app:has(#screen5.active) .pathway-option{font-size:11px;padding:7px}}
 </style>
-<style id="career-score-breakdown">
-.score-breakdown{margin:16px 0;padding:15px;border:1px solid #3b4658;border-radius:14px;background:#182231}
-.score-breakdown h4{margin:0 0 6px;color:#e5c995}
-.score-breakdown-intro{margin:0 0 12px;color:#aeb9c7;font-size:11px;line-height:1.45}
-.score-breakdown-row{margin:11px 0}
-.score-breakdown-heading{display:flex;justify-content:space-between;gap:12px;color:#e6edf4;font-size:12px}
-.score-breakdown-heading span{color:#e5c995;font-weight:800}
-.score-breakdown-track{height:6px;margin:6px 0 4px;border-radius:99px;background:#344153;overflow:hidden}
-.score-breakdown-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#368f83,#c6a98b)}
-.score-breakdown-row small{color:#9eabba;font-size:10px}
+
+<style id="projection-corner-dialog">
+/* Presenter projection controls: persistent compact corner dialog. */
+#projection-share{
+ position:fixed!important;right:18px!important;bottom:18px!important;left:auto!important;top:auto!important;
+ z-index:10000!important;width:min(340px,calc(100vw - 36px))!important;max-height:min(70vh,420px);
+ overflow:auto;padding:16px 17px!important;border:1px solid rgba(123,205,196,.38)!important;
+ border-radius:16px!important;background:rgba(13,20,30,.96)!important;color:#edf4f7!important;
+ box-shadow:0 18px 55px rgba(0,0,0,.48),0 0 24px rgba(54,143,131,.12)!important;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+ font:13px/1.5 system-ui,sans-serif!important;
+}
+#projection-share>strong{display:block;margin:0 0 10px;color:#e7d2ad;font-size:15px;letter-spacing:.01em}
+#projection-share .projection-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px;color:#f2f6f8;font-weight:650}
+#projection-share .projection-switch input{width:40px;height:22px;accent-color:#56b6a5;cursor:pointer}
+#projection-share .projection-help{margin:8px 0;color:#aebdca;font-size:11px;line-height:1.45}
+#projection-share .projection-reset{display:inline-flex;align-items:center;justify-content:center;margin:8px 8px 0 0;padding:9px 12px;border:1px solid rgba(231,210,173,.4);border-radius:9px;background:#293747;color:#f4e6cf;font:600 12px system-ui,sans-serif;cursor:pointer;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+#projection-share .projection-reset:hover{transform:translateY(-1px);background:#36495b;box-shadow:0 5px 16px #0005}
+#projection-share .projection-link{display:inline-block;margin-top:8px;color:#8edbd0;font-size:11px;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}
+#projection-share .projection-reset:focus-visible,#projection-share .projection-link:focus-visible,#projection-share input:focus-visible{outline:2px solid #8edbd0;outline-offset:3px}
+@media(max-width:520px){#projection-share{right:10px!important;bottom:10px!important;width:min(320px,calc(100vw - 20px))!important;padding:13px!important}}
+@media(prefers-reduced-motion:reduce){#projection-share .projection-reset{transition:none!important}#projection-share .projection-reset:hover{transform:none}}
 </style>
 </head>
 <body><canvas id="compassCanvas" aria-hidden="true"></canvas><div class="ambient-motion" aria-hidden="true"><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i><i class="ambient-ribbon"></i></div><div class="app">
@@ -1945,7 +1957,7 @@ function checkChallenge(){
  document.getElementById("challengeError").textContent="";document.getElementById("challengeContinueRow").hidden=false;buildWheel();
 }
 function buildWheel(){const wheel=document.getElementById("careerWheel"),labels=document.getElementById("wheelLabels"),layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails"),needle=document.querySelector(".compass-needle");layout.classList.remove("revealed");details.style.display="none";document.getElementById("anotherButton").hidden=true;document.getElementById("bestMatchButton").hidden=true;document.getElementById("spinButton").hidden=false;wheel.style.transition="none";wheel.style.transform="none";needle.style.transition="none";needle.style.transform="translate(-50%,-50%) rotate(0deg)";void needle.offsetWidth;needle.style.transition="transform 2.8s cubic-bezier(.12,.72,.18,1)";rotation=0;const slice=360/careers.length;labels.innerHTML=careers.map((career,i)=>{const angle=(i*slice+slice/2)*Math.PI/180;const x=50+34*Math.sin(angle),y=50-34*Math.cos(angle);return '<span class="wheel-label" style="left:'+x+'%;top:'+y+'%">'+career.short+'</span>';}).join("")}
-function showCareer(index){console.info("[A2C2 projection trace] showCareer entered",{index,rankedCount:ranked.length,at:new Date().toISOString()});if(!ranked.length)return;currentCareer=(index+ranked.length)%ranked.length;const c=ranked[currentCareer],match=c.matchPercent||0,tiedCareers=ranked.filter(item=>Math.abs(item.score-c.score)<1e-9),tieNote=tiedCareers.length>1?'<div class="joint-match-note" role="status"><strong>Joint match</strong><span>Your answers connect equally with '+tiedCareers.filter(item=>item.id!==c.id).map(item=>item.name).join(', ')+'. Explore each path before deciding.</span></div>':'';const layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails"),wheel=document.getElementById("careerWheel");layout.classList.add("revealed");details.style.display="flex";const slice=360/careers.length,selectedSlot=careers.findIndex(item=>item.id===c.id),colors=["#c7ced2","#aeb9bf","#d8dddf","#b9c3c7","#d0d6d8","#a6b3b9","#dce0e1","#b4c0c4","#cbd2d4","#aebbc0"];wheel.style.setProperty("--sector-gradient","conic-gradient("+careers.map((item,i)=>colors[i%colors.length]+" "+(i*slice)+"deg "+((i+1)*slice)+"deg").join(",")+")");details.innerHTML='<div class="career-details-scroll"><div class="career-heading"><div class="career-title-row"><div class="career-title-copy"><div class="panel-kicker">Career path '+String(currentCareer+1).padStart(2,"0")+'</div><h2>'+c.name+'</h2><div class="match-meter" role="img" aria-label="Career compatibility: '+match+' percent"><div class="match-meter-top"><span class="match-meter-label">RELATIVE COMPATIBILITY</span><strong class="match-meter-value">'+match+'%</strong></div><div class="match-track"><div class="match-track-fill" style="width:'+match+'%"></div></div><div class="match-meter-note">100% represents your strongest match among the 10 career paths, not a probability of success.</div></div>'+tieNote+'</div></div></div>'+scoreBreakdown(c)+'<p class="career-desc">'+c.desc+'</p><div class="detail-section"><h4>Future scope</h4><p>'+c.scope+'</p></div><div class="detail-section"><h4>Indian education pathway</h4><div class="pathway">'+pathway(c)+'</div></div><div class="detail-section"><h4>Why it appeared for you</h4><p>'+explain(c)+'</p></div>'+(match<60?'<div class="detail-section low-match-explanation"><h4>Why is my match score below 60%?</h4><p>'+lowMatchExplanation(c)+'</p></div>':'')+'</div>';const projectionRenderToken=(window.__a2c2ProjectionRenderToken||0)+1;window.__a2c2ProjectionRenderToken=projectionRenderToken;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(window.__a2c2ProjectionRenderToken!==projectionRenderToken)return;const detail={id:c.id,matchPercent:match,name:c.name};console.info("[A2C2 projection trace] dispatching career-selected",detail);window.dispatchEvent(new CustomEvent("a2c2:career-selected",{detail}));}));}
+function showCareer(index){console.info("[A2C2 projection trace] showCareer entered",{index,rankedCount:ranked.length,at:new Date().toISOString()});if(!ranked.length)return;currentCareer=(index+ranked.length)%ranked.length;const c=ranked[currentCareer],match=c.matchPercent||0,tiedCareers=ranked.filter(item=>Math.abs(item.score-c.score)<1e-9),tieNote=tiedCareers.length>1?'<div class="joint-match-note" role="status"><strong>Joint match</strong><span>Your answers connect equally with '+tiedCareers.filter(item=>item.id!==c.id).map(item=>item.name).join(', ')+'. Explore each path before deciding.</span></div>':'';const layout=document.querySelector(".results-layout"),details=document.getElementById("careerDetails"),wheel=document.getElementById("careerWheel");layout.classList.add("revealed");details.style.display="flex";const slice=360/careers.length,selectedSlot=careers.findIndex(item=>item.id===c.id),colors=["#c7ced2","#aeb9bf","#d8dddf","#b9c3c7","#d0d6d8","#a6b3b9","#dce0e1","#b4c0c4","#cbd2d4","#aebbc0"];wheel.style.setProperty("--sector-gradient","conic-gradient("+careers.map((item,i)=>colors[i%colors.length]+" "+(i*slice)+"deg "+((i+1)*slice)+"deg").join(",")+")");details.innerHTML='<div class="career-details-scroll"><div class="career-heading"><div class="career-title-row"><div class="career-title-copy"><div class="panel-kicker">Career path '+String(currentCareer+1).padStart(2,"0")+'</div><h2>'+c.name+'</h2><div class="match-meter" role="img" aria-label="Career compatibility: '+match+' percent"><div class="match-meter-top"><span class="match-meter-label">RELATIVE COMPATIBILITY</span><strong class="match-meter-value">'+match+'%</strong></div><div class="match-track"><div class="match-track-fill" style="width:'+match+'%"></div></div><div class="match-meter-note">100% represents your strongest match among the 10 career paths, not a probability of success.</div></div>'+tieNote+'</div></div></div><p class="career-desc">'+c.desc+'</p><div class="detail-section"><h4>Future scope</h4><p>'+c.scope+'</p></div><div class="detail-section"><h4>Indian education pathway</h4><div class="pathway">'+pathway(c)+'</div></div><div class="detail-section"><h4>Why it appeared for you</h4><p>'+explain(c)+'</p></div>'+(match<60?'<div class="detail-section low-match-explanation"><h4>Why is my match score below 60%?</h4><p>'+lowMatchExplanation(c)+'</p></div>':'')+'</div>';const projectionRenderToken=(window.__a2c2ProjectionRenderToken||0)+1;window.__a2c2ProjectionRenderToken=projectionRenderToken;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(window.__a2c2ProjectionRenderToken!==projectionRenderToken)return;const detail={id:c.id,matchPercent:match,name:c.name};console.info("[A2C2 projection trace] dispatching career-selected",detail);window.dispatchEvent(new CustomEvent("a2c2:career-selected",{detail}));}));}
 function pathway(c){
  const grade=student.grade;
  const after10={
@@ -1987,19 +1999,6 @@ function explain(c){
  const choices=(window.challengeSelections||[]).filter(x=>scenarioRelevance(x.o.primaryCareer,c.id)>0).map(x=>x.o.label);
  if(choices.length)parts.push("Scenario choices: "+choices.join("; "));
  return parts.length?parts.join(". ")+".":"This career is included as an additional path to explore; your current selections did not strongly overlap with its profile.";
-}
-function scoreBreakdown(c){
- const dimensions=[["Interests","interest"],["Strengths","strength"],["Subjects","subject"],["Work style","workstyle"]];
- const rows=dimensions.map(([label,key])=>{
-  const maximum=SCORE_WEIGHTS[key],earned=Number(c.dimensionScores?.[key])||0;
-  const percent=maximum?Math.round(Math.max(0,Math.min(100,earned/maximum*100))):0;
-  return '<div class="score-breakdown-row"><div class="score-breakdown-heading"><strong>'+label+'</strong><span>'+percent+'%</span></div><div class="score-breakdown-track"><span style="width:'+percent+'%"></span></div><small>'+earned.toFixed(1)+' / '+maximum.toFixed(2)+' checklist points</small></div>';
- });
- const maximum=SCORE_WEIGHTS.scenario,earned=Number(c.questionScore)||0;
- const percent=Math.round(Math.max(0,Math.min(100,earned/maximum*100)));
- const connected=(window.challengeSelections||[]).filter(answer=>scenarioRelevance(answer.o.primaryCareer||answer.o.careers?.[0],c.id)>0).length;
- rows.push('<div class="score-breakdown-row"><div class="score-breakdown-heading"><strong>Scenario answers</strong><span>'+percent+'%</span></div><div class="score-breakdown-track"><span style="width:'+percent+'%"></span></div><small>'+earned.toFixed(1)+' / '+maximum+' scenario points · '+connected+' of '+(window.challengeSelections||[]).length+' answers connected</small></div>');
- return '<div class="detail-section score-breakdown"><h4>What shaped this match</h4><p class="score-breakdown-intro">Checklist selections contribute 40% and your four scenario answers contribute 60% of the underlying score.</p>'+rows.join("")+'</div>';
 }
 function lowMatchExplanation(c){
  const selectedDimensions=["interest","strength","subject","workstyle"].filter(key=>(student[key]||[]).length);
@@ -2568,7 +2567,7 @@ if (isProjectionRoute || isMasterRoute) {
       panel.id = "projection-share";
       panel.setAttribute("aria-live","polite");
       panel.innerHTML = '<strong>Scrim projection</strong><label class="projection-switch" for="projection-enabled"><span>Live projection</span><input type="checkbox" id="projection-enabled" role="switch" checked></label><p class="projection-help">The projector updates automatically whenever this Career Compass displays a result.</p><button type="button" class="projection-reset" id="projection-reset">Clear projection</button><a class="projection-link" id="projection-display-link" target="_blank" rel="noopener">Open Laptop 2 projection screen</a><p class="projection-help" id="projection-message">Live projection is ready.</p>';
-      details.querySelector(".career-details-scroll").appendChild(panel);
+      document.body.appendChild(panel);
       panel.querySelector("#projection-reset").addEventListener("click",resetProjection);
       panel.querySelector("#projection-enabled").addEventListener("change",(event)=>{
         projectionEnabled=event.target.checked;
